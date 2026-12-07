@@ -330,16 +330,25 @@ export const DAILY_REWARDS = [
 ];
 
 // ─── Gündəlik missiya şablonları ───
+// Hədəflər bot simulyasiyası ilə yoxlanılıb (300 oyun): gündəlik tapşırıq 1–4 adi oyunda bitə bilməlidir.
+// "Taxtanı tam təmizlə" (100 oyundan ~2-də) və "bir gedişdə 3+ xətt" (oyun başına ~0.3) gündəlik üçün
+// çox çətin idi — onlar yalnız həftəlik tapşırıqlarda və uğurlarda qalır.
+//   double    — bir gedişdə 2+ xətt (oyun başına orta ~5)
+//   linesGame — BİR oyunda N xətt (seriya yox, bacarıq hədəfi)
+//   dailyc    — gündəlik çağırışı bitir (həmişə mümkündür: hər yerli gündə yeni çağırış açılır)
 export const MISSION_TEMPLATES = [
   { type: 'lines', goals: [15, 25, 40], reward: [40, 70, 110] },
   { type: 'combo', goals: [3, 5, 7], reward: [40, 80, 130] },
   { type: 'score', goals: [2500, 5000, 9000], reward: [40, 80, 140] },
-  { type: 'multi', goals: [1, 3, 5], reward: [50, 90, 140] },
+  { type: 'double', goals: [2, 4, 7], reward: [40, 75, 120] },
   { type: 'blocks', goals: [120, 250, 400], reward: [35, 60, 100] },
   { type: 'games', goals: [2, 3, 5], reward: [30, 50, 80] },
-  { type: 'perfect', goals: [1, 1, 2], reward: [80, 80, 160] },
+  { type: 'linesGame', goals: [12, 20, 30], reward: [45, 80, 130] },
+  { type: 'dailyc', goals: [1, 1, 1], reward: [50, 60, 70] },
   { type: 'advlv', goals: [1, 2, 3], reward: [40, 70, 110] },
 ];
+// Gündəlik tapşırıqlarda olmamalı növlər (çox nadir hadisələr) — test yoxlayır
+export const DAILY_TOO_RARE = ['perfect', 'multi'];
 
 // ─── Həftəlik tapşırıqlar (Mərhələ 4) — bazar ertəsindən bazar ertəsinə (yerli vaxt) ───
 // Gündəlik tapşırıqlardan ayrıdır: daha böyük hədəflər, daha böyük mükafat, hamısı bitəndə sandıq.
@@ -349,8 +358,10 @@ export const WEEKLY_TEMPLATES = [
   { type: 'games', goals: [10, 18, 28], reward: [120, 180, 260] },
   { type: 'score', goals: [8000, 15000, 25000], reward: [150, 250, 380] },
   { type: 'combo', goals: [6, 8, 10], reward: [140, 220, 320] },
-  { type: 'multi', goals: [6, 12, 20], reward: [140, 220, 320] },
-  { type: 'perfect', goals: [2, 4, 6], reward: [180, 280, 400] },
+  // 3+ xətt birdən: oyun başına ~0.3 dəfə — həftəyə 2/4/6 (əvvəl 6/12/20 idi, demək olar mümkünsüz)
+  { type: 'multi', goals: [2, 4, 6], reward: [140, 220, 320] },
+  // Taxtanı tam təmizləmək çox nadirdir — həftədə 1 dəfə kifayətdir (əvvəl 2/4/6 idi)
+  { type: 'perfect', goals: [1, 1, 1], reward: [180, 230, 280] },
   { type: 'blocks', goals: [1200, 2000, 3200], reward: [120, 180, 260] },
   { type: 'dailyc', goals: [2, 4, 6], reward: [160, 260, 380] },
   { type: 'dmiss', goals: [6, 10, 15], reward: [150, 230, 340] },
