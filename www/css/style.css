@@ -444,7 +444,9 @@ svg {
   display: flex;
   align-items: center;
   gap: 12px;
-  max-width: calc(100vw - 24px);
+  /* left:50% olan element yalnız ekranın yarısı enində sıxılır — eni açıq veririk */
+  width: min(360px, calc(100% - 24px));
+  box-sizing: border-box;
   padding: 10px 10px 10px 16px;
   border-radius: 18px;
   color: #fff;
@@ -462,6 +464,7 @@ svg {
   pointer-events: auto;
 }
 .stuck-panel .st-txt {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -469,6 +472,7 @@ svg {
   line-height: 1.2;
 }
 .stuck-panel .st-txt b {
+  white-space: nowrap;
   font-size: 16px;
   font-weight: 1000;
   color: #ffd36b;
