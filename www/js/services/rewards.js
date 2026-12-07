@@ -15,7 +15,7 @@
 //  Mağaza (tətbiqdaxili alış) hələ QURULMAYIB.
 // ─────────────────────────────────────────────────────────────
 import { progress } from '../progress.js';
-import { BOOSTERS, REVIVE_PRICE } from '../config.js';
+import { BOOSTERS, REVIVE_PRICE, FREEZE_MAX, FREEZE_PRICE } from '../config.js';
 
 export const PLACEMENT = Object.freeze({
   REVIVE: 'revive',
@@ -144,6 +144,14 @@ export const rewards = {
 
   gameOver(coins) {
     if (coins > 0) this.grant('gameover', { coins });
+  },
+
+  // Seriya qoruyucusu (kristalla)
+  buyFreeze() {
+    if (progress.freezes() >= FREEZE_MAX) return false;
+    if (!this.spend('streak_freeze', FREEZE_PRICE)) return false;
+    progress.addFreeze(1);
+    return true;
   },
 
   buyBooster(id) {

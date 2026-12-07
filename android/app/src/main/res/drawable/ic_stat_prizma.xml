@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bildiriş ikonu (status bar): ağ, şəffaf fonda — PRİZMA-nın 4 bloku -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group
+        android:pivotX="12"
+        android:pivotY="12"
+        android:rotation="-8">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M4.6,3h4.8a1.6,1.6 0,0 1,1.6 1.6v4.8a1.6,1.6 0,0 1,-1.6 1.6h-4.8a1.6,1.6 0,0 1,-1.6 -1.6v-4.8a1.6,1.6 0,0 1,1.6 -1.6z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M14.6,3h4.8a1.6,1.6 0,0 1,1.6 1.6v4.8a1.6,1.6 0,0 1,-1.6 1.6h-4.8a1.6,1.6 0,0 1,-1.6 -1.6v-4.8a1.6,1.6 0,0 1,1.6 -1.6z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M4.6,13h4.8a1.6,1.6 0,0 1,1.6 1.6v4.8a1.6,1.6 0,0 1,-1.6 1.6h-4.8a1.6,1.6 0,0 1,-1.6 -1.6v-4.8a1.6,1.6 0,0 1,1.6 -1.6z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M14.6,13h4.8a1.6,1.6 0,0 1,1.6 1.6v4.8a1.6,1.6 0,0 1,-1.6 1.6h-4.8a1.6,1.6 0,0 1,-1.6 -1.6v-4.8a1.6,1.6 0,0 1,1.6 -1.6z" />
+    </group>
+</vector>

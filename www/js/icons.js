@@ -39,6 +39,8 @@ export const ICON = {
   medal: S('<path d="m8 3 4 6 4-6" /><circle cx="12" cy="15" r="6" fill="currentColor" fill-opacity=".2"/>'),
   flag: S('<path d="M5 21V4" /><path d="M5 4.5c3-1.8 5.5 1.6 8.5 0s4-1 5.5-.2v9c-1.5-.8-2.5-1.4-5.5.2s-5.5-1.8-8.5 0" fill="currentColor" fill-opacity=".25"/>'),
   fire: S('<path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.5 2-5.5.8 1.2 1.5 1.6 2.2 1.8C11.5 7 11.5 5 12 3z" fill="currentColor" fill-opacity=".25"/>'),
+  ice: S('<path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6"/><path d="m9.5 3.8 2.5 2.4 2.5-2.4M9.5 20.2l2.5-2.4 2.5 2.4M4.3 10.5l3.3-.9-.9-3.3M19.7 13.5l-3.3.9.9 3.3M4.3 13.5l3.3.9-.9 3.3M19.7 10.5l-3.3-.9.9-3.3"/>'),
+  bell: S('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" fill="currentColor" fill-opacity=".25"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>'),
 };
 
 // ─── Oyun daxili avatarlar: avatars.js (qəhrəmanlar, şəhər, gələcək, vəhşi, güc) ───

@@ -14,6 +14,7 @@ import { leaderboard } from './services/leaderboard.js';
 import { burst } from './effects.js';
 import { installAdventure, ADV_SAVE_KEY } from './game-adv.js';
 import { analytics } from './services/analytics.js';
+import { reminders } from './services/reminders.js';
 import { boardSnap, DAILY_SHOT_KEY } from './share.js';
 
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -262,7 +263,10 @@ export class Game {
       this.seq = new SequenceGenerator(dailySeed(this.dailyKey));
       this.setIndex = 0;
       // Cəhd başladığı an qeyd olunur (buluda da gedir) — çıxıb yenidən başlamaq olmur
+      // buraxılmış gün(lər) varsa — qoruyucu seriyanı cəhd qeyd olunmazdan əvvəl xilas etsin
+      progress.applyStreakFreeze(this.dailyKey);
       progress.markDailyAttempt(this.dailyKey);
+      reminders.reschedule();
     }
     this.finished = false;
     this.board.reset();
@@ -957,12 +961,17 @@ export class Game {
     const isRecord = this.isDaily ? false : progress.setBest(this.score);
     // Gündəlik çağırış: günün ilk bitmiş oyunu üçün bonus
     let dailyBonus = 0;
+    let streak = null;
     if (this.isDaily && progress.markDailyPlayed(this.dailyKey)) {
       dailyBonus = DAILY_BONUS;
       rewards.grant('daily_challenge', { coins: DAILY_BONUS });
       progress.addXp(DAILY_BONUS_XP);
       progress.missionEvent('dailyc', 1);
+      // seriya: hər 7 gündə pulsuz qoruyucu
+      streak = progress.dailyStreakReward(this.dailyKey);
+      if (streak.earned) analytics.track('streak_freeze', { how: 'earn', streak: streak.count });
     }
+    if (this.isDaily && !streak) streak = { ...progress.dailyStreak(this.dailyKey), earned: 0 };
     // statistika
     if (!this.gameCounted) {
       this.gameCounted = true;
@@ -980,7 +989,10 @@ export class Game {
     this.clearSave();
     analytics.track('game_end', { mode: this.mode, score: this.score, moves: this.moves, lines: this.linesGame, secs: Math.round(this.playTime || 0), revived: this.revived });
     // gündəlik: son lövhə — "bu gün artıq oynadın" pəncərəsindən kartla paylaşmaq üçün
-    if (this.isDaily) storage.set(DAILY_SHOT_KEY, { key: this.dailyKey, score: this.score, board: boardSnap(this.board) });
+    if (this.isDaily) {
+      storage.set(DAILY_SHOT_KEY, { key: this.dailyKey, score: this.score, board: boardSnap(this.board) });
+      reminders.reschedule();
+    }
     if (isRecord) {
       audio.record();
       this._confetti(120);
@@ -1001,6 +1013,7 @@ export class Game {
       dailyTodayOpen: this.isDaily && this.dailyKey !== dailyKey() && !progress.dailyAttempted(dailyKey()),
       dailyKey: this.isDaily ? this.dailyKey : null,
       board: boardSnap(this.board),
+      streak,
     });
   }
 

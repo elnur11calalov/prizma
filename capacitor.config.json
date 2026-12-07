@@ -36,6 +36,10 @@
       "providers": [
         "google.com"
       ]
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_prizma",
+      "iconColor": "#B77BFF"
     }
   }
 }

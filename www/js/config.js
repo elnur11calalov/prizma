@@ -4,7 +4,7 @@
 
 export const GRID = 8;
 export const SAVE_KEY = 'prizma.save.v1';
-export const VERSION = '1.8.0';
+export const VERSION = '1.9.0';
 // Məxfilik siyasəti və hesab silmə səhifələri (GitHub Pages; tools/gen-legal.py yaradır)
 export const SITE_URL = 'https://elnur11calalov.github.io/prizma/';
 export const PRIVACY_URL = SITE_URL + 'privacy.html';
@@ -94,6 +94,12 @@ export const BOOSTERS = {
   refresh: { price: 80 },
 };
 export const REVIVE_PRICE = 150;
+
+// ─── Gündəlik çağırış seriyası ───
+// Qoruyucu: bir buraxılmış günü avtomatik "xilas edir" (seriya qırılmır, amma artmır da)
+export const FREEZE_MAX = 2; // eyni anda ən çox
+export const FREEZE_PRICE = 200; // kristal
+export const FREEZE_EVERY = 7; // hər 7 günlük seriyada 1 pulsuz qoruyucu
 
 // ─── Temalar ───
 // style: gem | bead | neon | candy

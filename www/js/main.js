@@ -11,6 +11,7 @@ import { achievements } from './services/achievements.js';
 import { rewards } from './services/rewards.js';
 import { createAdMobAdapter } from './services/ads.js';
 import { analytics } from './services/analytics.js';
+import { reminders } from './services/reminders.js';
 import { storage } from './storage.js';
 import { parseChallenge, stripChallengeParams, saveChallenge } from './share.js';
 
@@ -247,9 +248,11 @@ const handlers = {
     }
     if (key === 'reducedMotion') applyMotion(value);
     if (key === 'analytics') analytics.setEnabled(value);
+    if (key === 'reminder' || key === 'reminderHour') reminders.reschedule();
     if (key === 'lang') {
       setLang(value);
       analytics.setLang(value);
+      reminders.reschedule();
       ui.refreshTexts();
       game.renderer.cache.clear();
     }
@@ -317,7 +320,13 @@ if (Cap && Cap.isNativePlatform && Cap.isNativePlatform()) {
       progress.save(true);
       audio.suspend();
     });
-    App.addListener('resume', () => audio.resume());
+    App.addListener('resume', () => {
+      audio.resume();
+      // tətbiq fonda gün dəyişibsə: qoruyucu, ana menyu, xatırlatmalar
+      checkStreak();
+      if (ui.screen === 'home') ui.renderHome();
+      reminders.reschedule();
+    });
   } catch {
     /* plugin yoxdur */
   }
@@ -414,10 +423,23 @@ async function boot() {
   else if (progress.dailyStatus().available && progress.stats.games > 0) setTimeout(() => ui.openDaily(true), 700);
   // Anonim statistika — açılışdan sonra, oyunun ilk kadrlarına mane olmadan
   analytics.start();
+  // Seriya qoruyucusu (buraxılmış gün) və gündəlik xatırlatma (tətbiqdə)
+  checkStreak();
+  reminders.listen((extra) => {
+    if (extra.kind === 'daily' && game.state !== 'play') setTimeout(() => handlers.playDaily(), 800);
+  });
+  reminders.reschedule();
   // Pul vahidi: kristal xərcləri və qazancları (iqtisadiyyatın balansı üçün)
   rewards.onReward((e) => {
     if (e.type === 'spend') analytics.track('spend_virtual_currency', { virtual_currency_name: 'gems', value: e.amount, item_name: e.source });
     else if (e.type === 'grant' && e.reward && e.reward.coins > 0) analytics.track('earn_virtual_currency', { virtual_currency_name: 'gems', value: e.reward.coins, source: e.source });
   });
+}
+// Buraxılmış gün(lər) üçün qoruyucu avtomatik işləyir — oyunçuya bildirilir
+function checkStreak() {
+  const r = progress.applyStreakFreeze();
+  if (!r) return;
+  analytics.track('streak_freeze', { how: 'auto', used: r.used, streak: r.streak });
+  setTimeout(() => ui.toast(t('st_freezeSaved', { n: r.streak }), 'ice'), 1500);
 }
 boot();

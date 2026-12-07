@@ -1,6 +1,6 @@
 // Profil modeli (v2): bu cihazın replikası + digər cihazların buluddan gələn replikaları.
 // Saf JS — yaddaş və DOM-dan asılı deyil (progress.js onu localStorage ilə əhatə edir).
-import { THEMES, MISSION_TEMPLATES, DAILY_REWARDS, SOUND_PACKS, WEEKLY_TEMPLATES, WEEKLY_COUNT, WEEKLY_CHEST, BOARDS, EFFECTS } from './config.js';
+import { THEMES, MISSION_TEMPLATES, DAILY_REWARDS, SOUND_PACKS, WEEKLY_TEMPLATES, WEEKLY_COUNT, WEEKLY_CHEST, BOARDS, EFFECTS, FREEZE_MAX, FREEZE_EVERY } from './config.js';
 
 // Bir gedişin dəyişdirdiyi göstəricilər (game.js _place) — "Geri al" onları geri qaytarır
 export const MOVE_STATS = ['blocks', 'moves', 'lines', 'clears', 'perfect'];
@@ -46,6 +46,57 @@ export function weekKey(d = new Date()) {
 }
 function dayDiff(a, b) {
   return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000);
+}
+// UTC günü (gündəlik çağırışın açarı) ± n gün
+export function shiftUtcDay(key, n) {
+  const [y, m, d] = key.split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d + n));
+  return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, '0')}-${String(t.getUTCDate()).padStart(2, '0')}`;
+}
+function utcDayDiff(a, b) {
+  const p = (k) => {
+    const [y, m, d] = k.split('-').map(Number);
+    return Date.UTC(y, m - 1, d);
+  };
+  return Math.round((p(b) - p(a)) / 86400000);
+}
+
+// Gündəlik çağırış seriyası (saf funksiya — test olunur).
+// played: oynanılan/başlanılan günlər, frozen: qoruyucunun xilas etdiyi günlər, today: bugünkü UTC açarı.
+// Bugün hələ oynanmayıbsa seriya dünəndən sayılır (bu gün "gözləmədədir"). Qorunan gün zənciri
+// qırmır, amma saya düşmür.
+export function streakOf(played, frozen, today) {
+  const has = (k) => played.has(k) || frozen.has(k);
+  const playedToday = played.has(today);
+  let d = playedToday ? today : shiftUtcDay(today, -1);
+  let count = 0;
+  for (let i = 0; i < 1000 && has(d); i++) {
+    if (played.has(d)) count++;
+    d = shiftUtcDay(d, -1);
+  }
+  // ən uzun seriya
+  let best = 0;
+  let run = 0;
+  let prev = null;
+  for (const k of [...new Set([...played, ...frozen])].sort()) {
+    if (prev && utcDayDiff(prev, k) !== 1) run = 0;
+    if (played.has(k)) run++;
+    if (run > best) best = run;
+    prev = k;
+  }
+  return { count, today: playedToday, best: Math.max(best, count) };
+}
+
+// Buraxılmış günlər: son oynanılan/qorunan gündən bu günə qədər (bu gün daxil deyil)
+export function missedDays(played, frozen, today, lookBack = 30) {
+  let d = shiftUtcDay(today, -1);
+  const gap = [];
+  for (let i = 0; i < lookBack; i++) {
+    if (played.has(d) || frozen.has(d)) return gap.reverse();
+    gap.push(d);
+    d = shiftUtcDay(d, -1);
+  }
+  return null; // 30 gündən çox — seriya çoxdan bitib
 }
 
 export function defaultSettings() {
@@ -523,6 +574,51 @@ export class ProfileModel {
     if (this.me.da.length > 60) this.me.da.splice(0, this.me.da.length - 60);
     this.changed();
     return true;
+  }
+
+  // ─── Gündəlik çağırış seriyası və qoruyucu ───
+  _streakSets() {
+    const v = this.view();
+    return { played: new Set([...v.dd, ...v.da]), frozen: v.fz };
+  }
+  dailyStreak(today) {
+    const { played, frozen } = this._streakSets();
+    return streakOf(played, frozen, today);
+  }
+  dayFrozen(key) {
+    return this.view().fz.has(key);
+  }
+  freezes() {
+    const f = this.view().fr;
+    return Math.max(0, Math.round(f.e - f.s));
+  }
+  // Qoruyucu əlavə et (ən çox FREEZE_MAX); əlavə olunanların sayını qaytarır
+  addFreeze(n = 1) {
+    const add = Math.max(0, Math.min(n, FREEZE_MAX - this.freezes()));
+    if (!add) return 0;
+    this.me.fr.e += add;
+    this.changed();
+    return add;
+  }
+  // Buraxılmış günlər üçün qoruyucuları avtomatik işlət (seriya varsa və qoruyucu çatırsa).
+  // { used, streak } və ya null qaytarır.
+  applyStreakFreeze(today) {
+    const { played, frozen } = this._streakSets();
+    const gap = missedDays(played, frozen, today);
+    if (!gap || !gap.length || gap.length > this.freezes()) return null;
+    // buraxılmışdan əvvəlki gün oynanılıb/qorunub — seriya var idi
+    for (const d of gap) if (!this.me.fz.includes(d)) this.me.fz.push(d);
+    this.me.fz.sort();
+    if (this.me.fz.length > 60) this.me.fz.splice(0, this.me.fz.length - 60);
+    this.me.fr.s += gap.length;
+    this.changed();
+    return { used: gap.length, streak: this.dailyStreak(today).count };
+  }
+  // Gündəlik çağırış bitdi (günün ilk dəfəsi): hər FREEZE_EVERY gündə pulsuz qoruyucu
+  dailyStreakReward(today) {
+    const st = this.dailyStreak(today);
+    const earned = st.count > 0 && st.count % FREEZE_EVERY === 0 ? this.addFreeze(1) : 0;
+    return { ...st, earned };
   }
 
   // ─── Səyahət ───

@@ -82,6 +82,7 @@ export function shareText(info, base = SITE_URL) {
       t('sh_dailyHead', { n: dailyNumber(info.key) }),
       t('sh_dailyScore', { s: fmt(info.score) }) + (st && st.total >= STANDING_MIN ? ' · ' + t('sh_better', { p: st.pct }) : ''),
     ];
+    if (info.streak >= 2) lines.push(t('sh_streak', { n: info.streak }));
     if (info.vs && info.score > info.vs.score) lines.push(t('sh_beat', { name: info.vs.name || t('ch_friend'), s: fmt(info.vs.score) }));
     lines.push(`${t('sh_dailyCta')} 👉 ${url}`);
     return lines.join('\n');
@@ -189,6 +190,7 @@ export async function renderCard(info) {
   const st = info.standing;
   const parts = [];
   if (daily && st && st.total >= STANDING_MIN) parts.push(t('sh_place', { r: st.rank, n: st.total }), t('sh_better', { p: st.pct }));
+  if (daily && info.streak >= 2) parts.push(t('card_streak', { n: info.streak }));
   const beat = info.vs && info.score > info.vs.score ? t('card_beat', { name: info.vs.name || t('ch_friend') }) : '';
   const MAXW = W - 120;
   const fit = (txt, size, min) => {

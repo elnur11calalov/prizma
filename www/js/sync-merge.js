@@ -69,6 +69,9 @@ export function emptyReplica(epoch = 0, now = Date.now()) {
     dd: [],
     // Gündəlik çağırış cəhdləri: cəhd BAŞLAYAN kimi tarix əlavə olunur (hesab üzrə gündə 1 cəhd)
     da: [],
+    // Seriya qoruyucusu: qazanılan/xərclənən (PN-sayğac) və qoruyucunun xilas etdiyi günlər (UTC)
+    fr: { e: 0, s: 0 },
+    fz: [],
     // Uğurlar: açılanlar və mükafatı alınanlar (artan çoxluqlar)
     au: [],
     ac: [],
@@ -181,6 +184,8 @@ export function sanitizeReplica(r) {
   if (r.dy) out.dy = { d: dateStr(r.dy.d), b: Math.floor(num(r.dy.b, 1e8)) };
   out.dd = dateList(r.dd, 400);
   out.da = dateList(r.da, 60);
+  if (r.fr) out.fr = { e: Math.floor(num(r.fr.e, 1e5)), s: Math.floor(num(r.fr.s, 1e5)) };
+  out.fz = dateList(r.fz, 60);
   if (r.av && typeof r.av === 'object') out.av = sanitizeAdv(r.av);
   out.au = idList(r.au, 300);
   out.ac = idList(r.ac, 300);
@@ -209,6 +214,8 @@ export function emptyAgg() {
     dy: { d: null, b: 0 },
     dd: new Set(),
     da: new Set(),
+    fr: { e: 0, s: 0 },
+    fz: new Set(),
     au: new Set(),
     ac: new Set(),
     lw: { theme: ['prism', 0], name: [null, 0], avatar: [null, 0], sound: ['prism', 0], board: ['theme', 0], effect: ['classic', 0] },
@@ -249,6 +256,9 @@ export function addToAgg(agg, r) {
   agg.dy = mergeDaily(agg.dy, r.dy);
   for (const d of r.dd) agg.dd.add(d);
   for (const d of r.da) agg.da.add(d);
+  agg.fr.e += r.fr.e;
+  agg.fr.s += r.fr.s;
+  for (const d of r.fz) agg.fz.add(d);
   mergeAdvInto(agg.av, r.av);
   for (const a of r.au) agg.au.add(a);
   for (const a of r.ac) agg.ac.add(a);
@@ -283,6 +293,8 @@ export function combineAgg(a, b) {
   out.dy = mergeDaily(a.dy, b.dy);
   out.dd = new Set([...a.dd, ...b.dd]);
   out.da = new Set([...a.da, ...b.da]);
+  out.fr = { e: a.fr.e + b.fr.e, s: a.fr.s + b.fr.s };
+  out.fz = new Set([...a.fz, ...b.fz]);
   mergeAdvInto(out.av, a.av);
   mergeAdvInto(out.av, b.av);
   out.au = new Set([...a.au, ...b.au]);

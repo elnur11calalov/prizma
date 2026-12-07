@@ -5,6 +5,7 @@ import { storage } from './storage.js';
 import { THEMES, SOUND_PACKS } from './config.js';
 import { ProfileModel, freshState, migrateV1, sanitizeState, todayKey, weekKey, COSMETICS } from './profile-model.js';
 import { emptyReplica, newReplicaId, sanitizeReplica } from './sync-merge.js';
+import { dailyKey } from './generator.js';
 
 const KEY_V1 = 'prizma.profile.v1';
 const KEY = 'prizma.profile.v2';
@@ -383,6 +384,31 @@ class Progress {
   }
   markDailyAttempt(key) {
     if (this.m.markDailyAttempt(key)) this._touch();
+  }
+  // Gündəlik çağırış seriyası
+  dailyStreak(today = dailyKey()) {
+    return this.m.dailyStreak(today);
+  }
+  freezes() {
+    return this.m.freezes();
+  }
+  dayFrozen(key) {
+    return this.m.dayFrozen(key);
+  }
+  addFreeze(n = 1) {
+    const k = this.m.addFreeze(n);
+    if (k) this._touch();
+    return k;
+  }
+  applyStreakFreeze(today = dailyKey()) {
+    const r = this.m.applyStreakFreeze(today);
+    if (r) this._touch();
+    return r;
+  }
+  dailyStreakReward(today = dailyKey()) {
+    const r = this.m.dailyStreakReward(today);
+    if (r.earned) this._touch();
+    return r;
   }
 
   // ─── Səyahət ───

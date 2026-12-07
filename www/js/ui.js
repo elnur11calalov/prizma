@@ -2,13 +2,15 @@
 import { ICON, ACH_ICON } from './icons.js';
 import { t, fmt, LANGS, getLang } from './i18n.js';
 import { progress } from './progress.js';
-import { THEMES, THEME_BY_ID, BOOSTERS, REVIVE_PRICE, DAILY_REWARDS, VERSION, PRIVACY_URL, SOUND_PACKS, WEEKLY_CHEST, BOARDS, EFFECTS } from './config.js';
+import { THEMES, THEME_BY_ID, BOOSTERS, REVIVE_PRICE, DAILY_REWARDS, VERSION, PRIVACY_URL, SOUND_PACKS, WEEKLY_CHEST, BOARDS, EFFECTS, FREEZE_MAX, FREEZE_PRICE, FREEZE_EVERY } from './config.js';
 import { drawPreview, drawEffectSnapshot, EffectDemo } from './preview.js';
 import { audio } from './audio.js';
 import { haptics } from './haptics.js';
 import { drawThemePreview } from './renderer.js';
 import { rewards } from './services/rewards.js';
 import { analytics } from './services/analytics.js';
+import { reminders, REMINDER_HOURS, hourLabel } from './services/reminders.js';
+import { shiftUtcDay } from './profile-model.js';
 import { leaderboard } from './services/leaderboard.js';
 import { storage } from './storage.js';
 import { renderCard, shareText, shareContent, loadChallenge, clearChallenge, STANDING_MIN, DAILY_SHOT_KEY } from './share.js';
@@ -538,7 +540,9 @@ export class UI {
           : played
             ? `<span>${t('dailySame')}</span>`
             : `${ICON.gem}<span>+${DAILY_BONUS_SHOWN}</span>`;
+    const sk = progress.dailyStreak();
     return `<button class="mode-card mc-daily ${st === 'done' ? 'done' : ''}" id="btnDaily">
+      ${sk.count > 0 ? `<i class="mc-streak ${sk.today ? '' : 'risk'}">${ICON.fire}<b>${sk.count}</b></i>` : ''}
       <span class="mc-ic">${ICON.calendar}</span>
       <span class="mc-txt"><b>${t('dailyShort')}</b><small>${sub}</small></span>
       ${st === 'done' ? `<i class="bd-ok">${ICON.check}</i>` : ''}
@@ -554,7 +558,8 @@ export class UI {
         <li>${ICON.lock}<span>${t('dailyRule2')}</span></li>
         <li>${ICON.trophy}<span>${t('dailyRule3')}</span></li>
         <li>${ICON.gem}<span>${t('dailyRule4', { n: DAILY_BONUS_SHOWN })}</span></li>
-      </ul></div>`);
+      </ul>${this._streakRow()}</div>`);
+    this._bindStreakRow(body);
     this.modal({
       title: t('dailyChallenge'),
       body,
@@ -573,13 +578,14 @@ export class UI {
     const shot = storage.get(DAILY_SHOT_KEY, null);
     const ch = loadChallenge(storage);
     const vs = ch && ch.kind === 'daily' && ch.key === key ? ch : null;
-    const share = { kind: 'daily', key, score: best, name: progress.name || '', board: shot && shot.key === key ? shot.board : null, vs, standing: null };
+    const share = { kind: 'daily', key, score: best, name: progress.name || '', board: shot && shot.key === key ? shot.board : null, vs, standing: null, streak: progress.dailyStreak().count };
     const body = el(`<div class="ddone">
       <div class="ddone-ic">${ICON.check}</div>
       <p>${t('dailyDoneText')}</p>
       <div class="ddone-score"><span>${t('dailyResult')}</span><b>${fmt(best)}</b></div>
       ${best > 0 ? `<button class="go-standing" type="button">${ICON.trophy}<span>${t('sh_loading')}</span></button>` : ''}
       ${vs && best > 0 ? this._vsChip(vs, best) : ''}
+      ${this._streakRow()}
       <div class="ddone-next">${ICON.lock}<span>${t('dailyNextIn', { t: timeToUtcMidnight() })}</span></div>
     </div>`);
     const buttons =
@@ -593,12 +599,89 @@ export class UI {
             { label: t('leaderboard'), cls: 'primary', icon: 'trophy', onClick: () => (this.replaceModals(() => this.openLeaderboard('day')), false) },
             { label: t('close'), cls: 'ghost' },
           ];
+    this._bindStreakRow(body);
     this.modal({ title: t('dailyDoneTitle'), body, cls: 'small ddone-modal', buttons });
     const stBtn = $('.go-standing', body);
     if (stBtn) {
       tap(stBtn, () => this.replaceModals(() => this.openLeaderboard('day')));
       this._loadStanding(stBtn, key, best).then((st) => (share.standing = st));
     }
+  }
+
+  // ─── Gündəlik seriya ───
+  // Seriya sətri (gündəlik pəncərələrdə): 🔥 say · vəziyyət · 🧊 qoruyucular; toxunanda — seriya pəncərəsi
+  _streakRow() {
+    const sk = progress.dailyStreak();
+    const sub = sk.count === 0 ? t('st_start') : sk.today ? t('st_safe') : t('st_risk');
+    return `<button class="streak-row ${sk.count > 0 ? 'on' : ''} ${sk.count > 0 && !sk.today ? 'risk' : ''}" type="button">
+      <span class="sr-fire">${ICON.fire}<b>${sk.count}</b></span>
+      <span class="sr-txt"><b>${t('st_days', { n: sk.count })}</b><small>${sub}</small></span>
+      <span class="sr-fz">${ICON.ice}<b>${progress.freezes()}</b></span></button>`;
+  }
+  _bindStreakRow(body) {
+    const sr = $('.streak-row', body);
+    if (sr) tap(sr, () => this.replaceModals(() => this.openStreak()));
+  }
+
+  // Seriya pəncərəsi: son 7 gün, ən uzun seriya, qoruyucu (al)
+  openStreak() {
+    const today = dailyKey();
+    const sk = progress.dailyStreak();
+    const fz = progress.freezes();
+    const st = this.game ? this.game.dailyState() : 'new';
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const k = shiftUtcDay(today, -i);
+      const cls = progress.dailyAttempted(k) ? 'ok' : progress.dayFrozen(k) ? 'fz' : k === today ? 'now' : 'miss';
+      days.push(`<i class="${cls}">${cls === 'ok' ? ICON.fire : cls === 'fz' ? ICON.ice : ''}<b>${+k.slice(8)}</b></i>`);
+    }
+    const sub = sk.count === 0 ? t('st_start') : sk.today ? t('st_safe') : t('st_risk');
+    const body = el(`<div class="streak">
+      <div class="sk-hero ${sk.count > 0 ? 'on' : ''}">${ICON.fire}<b>${sk.count}</b></div>
+      <p class="sk-title">${t('st_days', { n: sk.count })}</p>
+      <p class="sk-sub ${sk.count > 0 && !sk.today ? 'risk' : ''}">${sub}</p>
+      <div class="sk-week">${days.join('')}</div>
+      ${sk.best > 0 ? `<p class="sk-best">${ICON.crown}<span>${t('st_bestStreak', { n: sk.best })}</span></p>` : ''}
+      <div class="sk-fz">
+        <span class="sk-fz-ic">${ICON.ice}</span>
+        <span class="sk-fz-txt"><b>${t('st_freeze')} <em class="sk-fz-n">${fz}/${FREEZE_MAX}</em></b><small>${t('st_freezeHint', { n: FREEZE_EVERY })}</small></span>
+        <button class="sk-buy" type="button" ${fz >= FREEZE_MAX ? 'disabled' : ''}>${ICON.gem}<b>${FREEZE_PRICE}</b></button>
+      </div>
+    </div>`);
+    const buttons = [];
+    if (st !== 'done') buttons.push({ label: t('st_play'), cls: 'primary big', icon: 'play', onClick: () => this._dailyFromModal() });
+    buttons.push({ label: t('close'), cls: 'ghost' });
+    this.modal({ title: t('st_title'), body, cls: 'small streak-modal', buttons });
+    const buy = $('.sk-buy', body);
+    tap(buy, () => {
+      if (progress.freezes() >= FREEZE_MAX) return this.toast(t('st_freezeFull', { n: FREEZE_MAX }), 'ice');
+      if (!rewards.buyFreeze()) {
+        audio.invalid();
+        return this.toast(t('noCoins'), 'gem');
+      }
+      audio.reward();
+      haptics.success();
+      analytics.track('streak_freeze', { how: 'buy', streak: sk.count });
+      this.updateCoins();
+      const n = progress.freezes();
+      $('.sk-fz-n', body).textContent = `${n}/${FREEZE_MAX}`;
+      buy.disabled = n >= FREEZE_MAX;
+      this.toast(t('st_freezeBought'), 'ice');
+    });
+  }
+
+  // Xatırlatmanı aç/söndür (Android 13+: icazə soruşulur). Nəticəni qaytarır.
+  async setReminder(on, input, hours) {
+    if (on && !(await reminders.request())) {
+      if (input) input.checked = false;
+      on = false;
+      this.toast(t('rm_denied'), 'bell');
+    }
+    this.handlers.setting('reminder', on);
+    if (hours) hours.classList.toggle('off', !on);
+    analytics.track('reminder_set', { on: on ? 1 : 0, hour: reminders.hour });
+    if (on) this.toast(t('rm_on', { h: hourLabel(reminders.hour) }), 'bell');
+    return on;
   }
 
   // ─── Paylaşım və müqayisə ───
@@ -678,7 +761,7 @@ export class UI {
       // bugünkü çağırışı artıq oynamısan — nəticələr müqayisə olunur
       const mine = progress.dailyBest(today);
       const shot = storage.get(DAILY_SHOT_KEY, null);
-      const share = { kind: 'daily', key: today, score: mine, name: progress.name || '', board: shot && shot.key === today ? shot.board : null, vs: ch, standing: null };
+      const share = { kind: 'daily', key: today, score: mine, name: progress.name || '', board: shot && shot.key === today ? shot.board : null, vs: ch, standing: null, streak: progress.dailyStreak().count };
       html = `<div class="chal">
         <div class="chal-vs"><div><small>${name}</small><b>${fmt(ch.score)}</b></div><i>VS</i><div class="me"><small>${t('ch_you')}</small><b>${fmt(mine)}</b></div></div>
         ${this._vsChip(ch, mine, true)}</div>`;
@@ -922,13 +1005,14 @@ export class UI {
     });
   }
 
-  _toggleRow(icon, label, key) {
+  _toggleRow(icon, label, key, onChange) {
     const s = progress.settings;
     const row = el(`<label class="toggle-row"><span class="tr-ic">${ICON[icon]}</span><span class="tr-lbl">${label}</span>
       <input type="checkbox" ${s[key] ? 'checked' : ''}><i class="switch"></i></label>`);
     $('input', row).addEventListener('change', (e) => {
       audio.unlock();
-      this.handlers.setting(key, e.target.checked);
+      if (onChange) onChange(e.target.checked, e.target);
+      else this.handlers.setting(key, e.target.checked);
       audio.click();
       haptics.light();
     });
@@ -971,15 +1055,21 @@ export class UI {
   }
 
   showGameOver(info) {
-    const { score, best, isRecord, earned, canRevive, reviveFree, toRecord, daily, dailyBonus, dailyTodayOpen, dailyKey: dKey, board } = info;
+    const { score, best, isRecord, earned, canRevive, reviveFree, toRecord, daily, dailyBonus, dailyTodayOpen, dailyKey: dKey, board, streak } = info;
+    // Gündəlik oyundan sonra (tətbiqdə): "Xatırlat" — ən çox 3 dəfə, istifadəçi seçim edənə qədər
+    const askRemind = daily && reminders.available && progress.settings.reminder == null && (progress.settings.reminderAsks || 0) < 3;
+    if (askRemind) {
+      progress.settings.reminderAsks = (progress.settings.reminderAsks || 0) + 1;
+      progress.save();
+    }
     // Link ilə gələn çağırış: gündəlikdə — həmin günün oyunu, klassikdə — rekord çağırışı (bir dəfəlik)
     const ch = loadChallenge(storage);
     const vs = ch && ((daily && ch.kind === 'daily' && ch.key === dKey) || (!daily && ch.kind === 'record')) ? ch : null;
     if (vs && !daily) clearChallenge(storage);
     // Paylaşım məlumatı (müqayisə yüklənəndə standing əlavə olunur)
-    const share = { kind: daily ? 'daily' : 'record', key: dKey, score, name: progress.name || '', board, vs, standing: null };
+    const share = { kind: daily ? 'daily' : 'record', key: dKey, score, name: progress.name || '', board, vs, standing: null, streak: streak ? streak.count : 0 };
     const body = el(`<div class="go">
-      ${daily ? `<div class="go-daily">${ICON.calendar}<span>${t('dailyChallenge')}</span></div>` : ''}
+      ${daily ? `<div class="go-daily">${ICON.calendar}<span>${t('dailyChallenge')}</span>${streak && streak.count > 0 ? `<b class="gd-streak">${ICON.fire}${streak.count}</b>` : ''}</div>` : ''}
       ${isRecord ? `<div class="go-ribbon">${ICON.crown}<span>${t('newRecord')}</span></div>` : ''}
       <div class="go-label">${t('score')}</div>
       <div class="go-score" id="goScore">0</div>
@@ -991,7 +1081,7 @@ export class UI {
       ${!isRecord && toRecord > 0 && toRecord < Math.max(1500, best * 0.35) ? `<div class="go-near">${t('toRecord', { n: fmt(toRecord) })}</div>` : ''}
       ${earned > 0 ? `<div class="go-earned">${ICON.gem}<span>${t('earned', { n: earned })}</span>${!daily && rewards.ads.isAvailable('gameover_double') ? `<button class="go-x2" aria-label="${t('adX2')}">${ICON.ad}<b>${t('adX2')}</b></button>` : ''}</div>` : ''}
       <div class="go-extra"></div>
-      ${daily ? (dailyTodayOpen ? `<div class="go-next open">${ICON.calendar}<span>${t('dailyTodayReady')}</span></div>` : `<div class="go-next">${ICON.lock}<span>${t('dailyNextIn', { t: timeToUtcMidnight() })}</span></div>`) : ''}
+      ${daily ? (dailyTodayOpen ? `<div class="go-next open">${ICON.calendar}<span>${t('dailyTodayReady')}</span></div>` : `<div class="go-next">${ICON.lock}<span>${t('dailyNextIn', { t: timeToUtcMidnight() })}</span>${askRemind ? `<button class="go-remind" type="button">${ICON.bell}<b>${t('rm_short')}</b></button>` : ''}</div>`) : ''}
     </div>`);
     // səviyyə artımı / yeni uğurlar bu pəncərənin içində göstərilir (yuxarıdakı başlığı örtməsin)
     this._goBody = body;
@@ -1049,6 +1139,16 @@ export class UI {
     }
     const sp = $('.go-sharepill', body);
     if (sp) tap(sp, () => this.shareResult(share, sp));
+    const rb = $('.go-remind', body);
+    if (rb)
+      tap(rb, () =>
+        this.setReminder(true).then((on) => {
+          analytics.track('reminder_prompt', { result: on ? 'granted' : 'denied' });
+          if (on) rb.remove();
+        })
+      );
+    // 7 günlük seriya: pulsuz qoruyucu
+    if (streak && streak.earned) setTimeout(() => this.toast(t('st_freezeEarned', { n: streak.count }), 'ice'), 1200);
     const x2 = $('.go-x2', body);
     if (x2)
       tap(x2, () =>
@@ -1558,6 +1658,22 @@ export class UI {
       body.appendChild(this._toggleRow('motion', t('reducedMotion'), 'reducedMotion'));
       body.appendChild(this._toggleRow('stats', t('set_analytics'), 'analytics'));
       body.appendChild(el(`<p class="set-hint">${t('set_analyticsHint')}</p>`));
+      // Gündəlik xatırlatma (yalnız tətbiqdə): açar + saat
+      if (reminders.available) {
+        const hours = el(
+          `<div class="set-hours ${progress.settings.reminder === true ? '' : 'off'}">${REMINDER_HOURS.map((h) => `<button type="button" data-h="${h}" class="${h === reminders.hour ? 'on' : ''}">${hourLabel(h)}</button>`).join('')}</div>`
+        );
+        body.appendChild(this._toggleRow('bell', t('set_reminder'), 'reminder', (on, input) => this.setReminder(on, input, hours)));
+        body.appendChild(hours);
+        body.appendChild(el(`<p class="set-hint">${t('set_reminderHint')}</p>`));
+        for (const b of hours.querySelectorAll('button'))
+          tap(b, () => {
+            const h = +b.dataset.h;
+            this.handlers.setting('reminderHour', h);
+            for (const x of hours.querySelectorAll('button')) x.classList.toggle('on', x === b);
+            if (reminders.enabled) this.toast(t('rm_on', { h: hourLabel(h) }), 'bell');
+          });
+      }
       const langRow = el(`<div class="lang-row"><span class="tr-ic">${ICON.globe}</span><span class="tr-lbl">${t('language')}</span>
         <div class="seg">${LANGS.map((l) => `<button data-l="${l.id}" class="${getLang() === l.id ? 'on' : ''}">${l.id.toUpperCase()}</button>`).join('')}</div></div>`);
       langRow.querySelectorAll('button').forEach((b) =>
