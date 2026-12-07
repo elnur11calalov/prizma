@@ -20,7 +20,9 @@ const game = new Game(canvas, ui);
 // (o da "localhost"dan açılır) yoxdur: konsoldan xalı/kristalı dəyişib liderborda yazmaq olmasın.
 const DEV_HOST = /^(localhost|127\.0\.0\.1|\[::1\])$|\.localhost$|\.test$/.test(location.hostname);
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-if (DEV_HOST && !NATIVE) window.__prizma = { game, ui, progress };
+// ?emu=1 — e2e testi (Firebase emulyatoru, tətbiq təqlid olunur); real APK-da ünvan sətri yoxdur
+const EMU = new URLSearchParams(location.search).has('emu');
+if (DEV_HOST && (!NATIVE || EMU)) window.__prizma = { game, ui, progress };
 
 // ─── Ayarlar ───
 const S = progress.settings;
