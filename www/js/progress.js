@@ -346,6 +346,17 @@ class Progress {
     this.save();
     this.emit('changed');
   }
+  // "Geri al": gedişdən əvvəlki göstəricilər (profile-model.js → moveMark / undoMove)
+  moveMark() {
+    this.ensureMissions();
+    this.ensureWeekly();
+    return this.m.moveMark();
+  }
+  undoMove(mark) {
+    if (!this.m.undoMove(mark)) return;
+    this.save();
+    this.emit('changed');
+  }
 
   // ─── Gündəlik çağırış ───
   dailyBest(key) {

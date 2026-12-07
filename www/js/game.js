@@ -1,5 +1,5 @@
 // Oyun nəzarətçisi: vəziyyət, giriş (toxunuş), xal, effektlər, yaddaşa yazma, render dövrü
-import { GRID, SHAPE_BY_ID, SHAPES, COMBO_LIFE, lineScore, comboMultiplier, PERFECT_BONUS, SAVE_KEY } from './config.js';
+import { GRID, SHAPE_BY_ID, SHAPES, COMBO_LIFE, lineScore, comboMultiplier, PERFECT_BONUS, SAVE_KEY, BOOSTERS } from './config.js';
 import { Board } from './board.js';
 import { PieceGenerator, SequenceGenerator, dailyKey, dailySeed } from './generator.js';
 import { Renderer, ease } from './renderer.js';
@@ -40,6 +40,7 @@ export class Game {
     this.bombTarget = null;
     this.overStart = 0;
     this.undoSnap = null;
+    this.forcedTray = null;
     this.raf = 0;
     this.last = 0;
     this.perf = { acc: 0, frames: 0, downgraded: false };
@@ -230,8 +231,9 @@ export class Game {
     const s = storage.get(this._saveKey(mode));
     if (!s || !s.board || !s.tray) return false;
     if (mode === 'adv') return !!(s.adv && s.adv.level);
-    // gündəlik oyun yalnız həmin gün davam etdirilə bilər
-    return mode !== 'daily' || s.dailyKey === dailyKey();
+    // Gündəlik oyun başladığı gün və ertəsi gün davam etdirilə bilər: UTC gecəyarısını (Bakı 04:00)
+    // keçən yarımçıq oyun itmir. Nəticə oyunun öz gününə yazılır (liderbord qaydaları dünənə icazə verir).
+    return mode !== 'daily' || s.dailyKey === dailyKey() || s.dailyKey === dailyKey(new Date(Date.now() - 864e5));
   }
 
   // Gündəlik çağırış: hesab üzrə gündə yalnız 1 cəhd.
@@ -275,6 +277,7 @@ export class Game {
     this.gameCounted = false;
     this.xpScore = 0;
     this.undoSnap = null;
+    this.forcedTray = null;
     this.overStart = 0;
     this.lastAct = performance.now();
     // Bu oyunun göstəriciləri (statistika və liderbord üçün)
@@ -320,7 +323,8 @@ export class Game {
     const L = this.L;
     const from = { x: L.slots[1].cx, y: L.slots[1].cy };
     const to = { x: L.boardX + 6.5 * L.cell, y: L.boardY + 4.5 * L.cell };
-    this.ui.tutorial(true, from, to, L.boardY + L.cell * 6.8);
+    // Mətn lövhənin yuxarısında (2-ci sıra): əl aşağıdan (səbətdən) 4-cü sıraya qalxır, mətn yolu örtmür
+    this.ui.tutorial(true, from, to, L.boardY + L.cell * 2.1);
   }
 
   resumeSaved(mode = 'classic') {
@@ -356,6 +360,8 @@ export class Game {
     this.linesGame = s.linesGame || 0;
     this.playTime = s.playTime || 0;
     this.undoSnap = null;
+    // geri alınmış gedişin fiqurları (tətbiqi bağlayıb açmaqla dəyişmək olmasın)
+    this.forcedTray = mode !== 'daily' && Array.isArray(s.forced) ? s.forced.map((p) => (p && SHAPE_BY_ID[p.id] ? { shape: SHAPE_BY_ID[p.id], color: p.color, ...(p.gem !== undefined && p.gem !== null ? { gem: p.gem } : {}) } : null)) : null;
     this.overStart = 0;
     this.tutorial = false;
     this.lastAct = performance.now();
@@ -391,6 +397,7 @@ export class Game {
       setIndex: this.isDaily ? this.setIndex : undefined,
       board: this.board.serialize(),
       tray: this.tray.map((p) => (p ? { id: p.shape.id, color: p.color, used: p.used, gem: p.gem } : null)),
+      forced: this.forcedTray ? this.forcedTray.map((p) => (p ? { id: p.shape.id, color: p.color, gem: p.gem } : null)) : undefined,
       adv: this.mode === 'adv' ? this._advSaveData() : undefined,
       score: this.score,
       combo: this.combo,
@@ -428,17 +435,21 @@ export class Game {
     this.preview = null;
     this.bombMode = false;
     this.bombTarget = null;
-    this.stuck = false;
-    clearTimeout(this._stuckT);
+    this._setStuck(false);
     this.ui.updateStuck && this.ui.updateStuck();
   }
 
   _refill(initial = false, easy = false) {
-    const set = this.isDaily
-      ? this.seq.set(this.setIndex++)
-      : this.mode === 'adv'
-        ? this._advRefill(easy)
-        : this.gen.generate(this.board.rows, { score: this.score, movesSinceClear: this.since, combo: this.combo }, easy);
+    // "Geri al"dan sonra: geri alınan gedişin gətirdiyi fiqurlar yenidən gəlir (təsadüfi yox)
+    const forced = !this.isDaily && this.forcedTray && this.forcedTray.some(Boolean) ? this.forcedTray.filter(Boolean) : null;
+    this.forcedTray = null;
+    const set = forced
+      ? forced
+      : this.isDaily
+        ? this.seq.set(this.setIndex++)
+        : this.mode === 'adv'
+          ? this._advRefill(easy)
+          : this.gen.generate(this.board.rows, { score: this.score, movesSinceClear: this.since, combo: this.combo }, easy);
     this.tray = set.map((p) => ({ shape: p.shape, color: p.color, used: false, fits: true, ...(p.gem !== undefined ? { gem: p.gem } : {}) }));
     const now = performance.now() + (initial ? 120 : 60);
     this.fx.trayAppear = [now, now + 70, now + 140];
@@ -679,6 +690,12 @@ export class Game {
       moves: this.moves,
       linesGame: this.linesGame,
       adv: this.mode === 'adv' ? this._advSnap() : null,
+      // profildəki göstəricilər (xətlər, bloklar, tapşırıqlar) — geri alınanda ikiqat sayılmasın
+      prog: progress.moveMark(),
+      // bu gediş səbəti boşaldıb yeni fiqurlar gətirsə — onlar (geri alınıb təkrar qoyulanda eyni gəlsin)
+      nextTray: null,
+      // əvvəlki "geri al"dan qalan, hələ istifadə olunmamış fiqurlar
+      forcedTray: this.forcedTray || null,
     };
 
     p.used = true;
@@ -811,6 +828,8 @@ export class Game {
     // Səbəti yenilə
     if (this.tray.every((q) => !q || q.used)) {
       this._refill();
+      // "Geri al" + təkrar qoyma yeni fiqurları dəyişməsin (gizli "Yenilə" olmasın)
+      if (this.undoSnap) this.undoSnap.nextTray = this.tray.map((q) => (q ? { shape: q.shape, color: q.color, ...(q.gem !== undefined ? { gem: q.gem } : {}) } : null));
     } else {
       this._updateFits();
     }
@@ -821,13 +840,29 @@ export class Game {
     this.kick();
   }
 
-  // ─── Yer qalmadı: əvvəlcə gücləndiricilər ───
-  // Oyunçunun işə yarayan gücləndiricisi varsa oyun dərhal bitmir: "Yer qalmadı" paneli çıxır,
-  // Geri al / Bomba / Yenilə ilə davam etmək və ya "Oyunu bitir" seçmək olar.
+  // ─── Yer qalmadı: xilas ekranı (gücləndiricilər) ───
+  // Oyun dərhal bitmir: lövhənin üstündə "Yer qalmadı!" kartı çıxır — Bomba / Yenilə / Geri al
+  // (varsa işlədilir, yoxdursa kristalla bir toxunuşla alınıb işlədilir) və ya "Oyunu bitir".
+  // Heç bir seçim mümkün deyilsə (gücləndirici də, kristal da yoxdur) — oyun əvvəlki kimi bitir.
   // Gündəlik çağırışda gücləndirici yoxdur — orada oyun əvvəlki kimi bitir.
+  // Qaytarır: 'own' — var; 'buy' — kristalla alına bilər; '' — mümkün deyil
+  rescueOption(id) {
+    if (this.isDaily || !BOOSTERS[id]) return '';
+    if (id === 'undo' && !this.undoSnap) return '';
+    if (progress.booster(id) > 0) return 'own';
+    return progress.coins >= BOOSTERS[id].price ? 'buy' : '';
+  }
+
   canRescueWithBooster() {
     if (this.isDaily) return false;
-    return progress.booster('bomb') > 0 || progress.booster('refresh') > 0 || (progress.booster('undo') > 0 && !!this.undoSnap);
+    return ['bomb', 'refresh', 'undo'].some((id) => this.rescueOption(id));
+  }
+
+  _setStuck(on) {
+    this.stuck = on;
+    // kart dərhal yox, təmizlənmə animasiyası bitəndən sonra görünür (stuckShown)
+    if (!on) this.stuckShown = false;
+    clearTimeout(this._stuckT);
   }
 
   _noMoves(delay) {
@@ -835,14 +870,14 @@ export class Game {
       this._triggerGameOver(delay);
       return;
     }
-    this.stuck = true;
+    this._setStuck(true);
+    this.stuckShown = false;
     this.drag = null;
     this.preview = null;
     const id = this.gameId;
-    clearTimeout(this._stuckT);
-    // Panel təmizlənmə animasiyası bitəndən sonra çıxır; düymələr isə dərhal işləyir
     this._stuckT = setTimeout(() => {
       if (id !== this.gameId || !this.stuck || this.state !== 'play') return;
+      this.stuckShown = true;
       audio.invalid();
       haptics.light();
       this.ui.updateStuck && this.ui.updateStuck();
@@ -850,16 +885,15 @@ export class Game {
     this.ui.updateBoosters();
   }
 
-  // Gücləndiricidən sonra: yer açıldımı? Açılmayıbsa və gücləndirici qalmayıbsa — oyun bitir
+  // Gücləndiricidən sonra: yer açıldımı? Açılmayıbsa və heç bir seçim qalmayıbsa — oyun bitir
   _recheckStuck() {
     if (!this.stuck || this.state !== 'play') return;
     this._updateFits();
     // Səyahət: bomba son hədəfi tamamladısa — qələbə gəlir, uduzma yox
     if (this._anyFits() || (this.mode === 'adv' && this._advGoalsDone())) {
-      this.stuck = false;
-      clearTimeout(this._stuckT);
+      this._setStuck(false);
     } else if (!this.canRescueWithBooster()) {
-      this.stuck = false;
+      this._setStuck(false);
       this._triggerGameOver(400);
     }
     this.ui.updateStuck && this.ui.updateStuck();
@@ -868,16 +902,14 @@ export class Game {
   // Oyunçu paneldə "Oyunu bitir" seçdi
   endStuck() {
     if (!this.stuck || this.state !== 'play') return;
-    this.stuck = false;
-    clearTimeout(this._stuckT);
+    this._setStuck(false);
     this._triggerGameOver(0);
     this.ui.updateStuck && this.ui.updateStuck();
   }
 
   // ─── Oyun sonu ───
   _triggerGameOver(delay) {
-    this.stuck = false;
-    clearTimeout(this._stuckT);
+    this._setStuck(false);
     if (this.mode === 'adv') {
       // Səyahət: yer qalmadı — xilasetmə təklifi
       this.state = 'ending';
@@ -957,6 +989,8 @@ export class Game {
       canRevive: !this.revived && !this.isDaily,
       reviveFree: progress.freeReviveAvailable(),
       toRecord: !isRecord ? best - this.score : 0,
+      // dünənki (gecəyarısını keçmiş) oyun bitdi — bugünkü çağırış artıq açıqdır
+      dailyTodayOpen: this.isDaily && this.dailyKey !== dailyKey() && !progress.dailyAttempted(dailyKey()),
     });
   }
 
@@ -996,6 +1030,7 @@ export class Game {
     this.combo = 0;
     this.comboLife = 0;
     this.undoSnap = null;
+    this.forcedTray = null;
     this._refill(false, true);
     this.ui.updateCombo(0, 0);
     this.ui.updateBest(Math.max(progress.best, this.score));
@@ -1062,6 +1097,10 @@ export class Game {
     this.moves = s.moves;
     this.linesGame = s.linesGame;
     if (s.adv && this.mode === 'adv') this._advRestore(s.adv);
+    // profil göstəriciləri gedişdən əvvəlki halına qayıdır (xətlər, bloklar, tapşırıqlar ikiqat sayılmır)
+    progress.undoMove(s.prog);
+    // bu gedişin gətirdiyi yeni fiqurlar növbəti doldurmada eyni gəlir
+    this.forcedTray = s.nextTray || s.forcedTray || null;
     this.undoSnap = null;
     this.fx.clearing.length = 0;
     this.fx.beams.length = 0;
@@ -1085,6 +1124,7 @@ export class Game {
     audio.whoosh();
     haptics.medium();
     this.undoSnap = null;
+    this.forcedTray = null; // Yenilə həmişə yeni fiqurlar verir
     this._refill(false, this.board.filledCount() > 34);
     this.save();
     this._recheckStuck();

@@ -16,7 +16,11 @@ const app = $('#app');
 const canvas = $('#game');
 const ui = new UI();
 const game = new Game(canvas, ui);
-window.__prizma = { game, ui, progress }; // sazlama üçün
+// Sazlama qapısı — yalnız kompüterdə yerli serverdə (testlər, e2e). Canlı saytda və Android tətbiqində
+// (o da "localhost"dan açılır) yoxdur: konsoldan xalı/kristalı dəyişib liderborda yazmaq olmasın.
+const DEV_HOST = /^(localhost|127\.0\.0\.1|\[::1\])$|\.localhost$|\.test$/.test(location.hostname);
+const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+if (DEV_HOST && !NATIVE) window.__prizma = { game, ui, progress };
 
 // ─── Ayarlar ───
 const S = progress.settings;
@@ -110,6 +114,8 @@ function relayout() {
   const bottom = $('#boosters').getBoundingClientRect().top;
   game.layout(W, H, top, bottom);
   if (game.tutorial) game._showTutorialHand();
+  // xilas kartı lövhənin üstündədir — ekran ölçüsü dəyişəndə yeri də dəyişir
+  if (game.stuck) ui.updateStuck();
 }
 function queueLayout() {
   if (layoutQueued) return;

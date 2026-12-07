@@ -249,7 +249,13 @@ const methods = {
     if (!list || !list.length) return;
     // Çox uğur birdən açılırsa — bir lövhə (sayı ilə), az olsa — hər biri ardıcıl
     const show = list.length > 2 ? [list[list.length - 1]] : list;
-    show.forEach((a, i) => setTimeout(() => this._achBanner(a, list.length > 2 ? list.length : 0), i * 1700));
+    const total = list.length > 2 ? list.length : 0;
+    // Oyun sonu pəncərəsi açıqdırsa — uğur onun içində göstərilir (yuxarıdakı lövhə başlığı örtməsin)
+    const chips = show.map(
+      (a) => `<div class="go-chip ach" style="${tint(a.color)}">${medalHTML({ ...a, unlocked: true }, 'sm')}<span class="gc-txt"><small>${total ? t('achUnlockedN', { n: total }) : t('achUnlockedLabel2')}</small><b>${esc(achName(a))}</b></span><em>${ICON.gem}+${fmt(a.coins)}</em></div>`
+    );
+    const banners = () => show.forEach((a, i) => setTimeout(() => this._achBanner(a, total), i * 1700));
+    if (!this._goNotice || !chips.every((html, i) => this._goNotice(html, i === 0 ? banners : null))) banners();
     audio.levelUp();
     haptics.success();
     this._updateHome && this._updateHome();

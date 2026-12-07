@@ -1,7 +1,7 @@
 // Sinxron modeli testləri: çox cihaz, toqquşma, köçürmə
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ProfileModel, freshState, migrateV1, sanitizeState } from '../www/js/profile-model.js';
+import { ProfileModel, freshState, migrateV1, sanitizeState, MOVE_MISSIONS } from '../www/js/profile-model.js';
 import {
   BASE,
   aggregate,
@@ -275,4 +275,70 @@ test('başqa cihazın yeni epoxası qəbul edilir, gözləyən yerli sıfırlama
   assert.equal(progress.s.epoch, 5);
   assert.equal(progress.meta.needsOverwrite, false);
   assert.equal(progress.coins, BASE.coins + 7);
+});
+
+// ─── "Geri al": gedişin profildəki izi geri qaytarılır (xəta 4) ───
+// Gedişi geri alıb təkrar qoyan oyunçu xətləri, blokları, tapşırıq irəliləyişini ikiqat saymamalıdır.
+function modelWithMoveMission() {
+  for (let d = 1; d <= 28; d++) {
+    const m = new ProfileModel(freshState());
+    const day = `2026-11-${String(d).padStart(2, '0')}`;
+    m.ensureMissions(day);
+    const t = m.missions().list.find((x) => MOVE_MISSIONS.includes(x.type) && !['score', 'combo', 'linesGame'].includes(x.type));
+    if (t) return { m, day, type: t.type };
+  }
+  throw new Error('gedişlə artan tapşırıq tapılmadı');
+}
+
+test('geri al: gedişin statistikası və tapşırıq irəliləyişi əvvəlki halına qayıdır', () => {
+  const { m, type } = modelWithMoveMission();
+  m.stat('lines', 5);
+  m.stat('bestCombo', 3, 'max');
+  m.missionEvent(type, 1);
+  const mark = m.moveMark();
+  // gediş: xətt, blok, seriya rekordu, tapşırıq
+  m.stat('lines', 3);
+  m.stat('blocks', 4);
+  m.stat('moves', 1);
+  m.stat('time', 2);
+  m.stat('bestCombo', 7, 'max');
+  m.missionEvent(type, 2);
+  assert.ok(m.undoMove(mark));
+  const st = m.stats();
+  assert.equal(st.lines, 5);
+  assert.equal(st.blocks || 0, 0);
+  assert.equal(st.moves || 0, 0);
+  assert.equal(st.bestCombo, 3);
+  assert.equal(st.time, 2, 'oyun vaxtı real vaxtdır — geri qayıtmır');
+  assert.equal(m.missions().list.find((x) => x.type === type).progress, 1);
+  // təkrar qoyulan gediş yalnız bir dəfə sayılır
+  m.stat('lines', 3);
+  m.missionEvent(type, 2);
+  assert.equal(m.stats().lines, 8);
+  assert.equal(m.missions().list.find((x) => x.type === type).progress, Math.min(3, m.missions().list.find((x) => x.type === type).goal));
+});
+
+test('geri al: gecəyarısından sonra yeni günün tapşırıqlarına toxunulmur', () => {
+  const { m, type } = modelWithMoveMission();
+  const mark = m.moveMark();
+  m.missionEvent(type, 2);
+  // gün dəyişdi (yeni siyahı) — köhnə günün qeydi yeni günə yazılmamalıdır
+  m.me.ms = { day: '2026-12-31', g: 1, list: [], p: { [type]: 9 }, cl: {} };
+  m.undoMove(mark);
+  assert.equal(m.me.ms.p[type], 9);
+});
+
+test('geri al: azalan sayğaclar sinxronda digər cihaza düzgün çatır', () => {
+  const { a, b } = twoDevices();
+  a.stat('lines', 10);
+  b.stat('lines', 4);
+  sync(a, b);
+  const mark = a.moveMark();
+  a.stat('lines', 2);
+  sync(a, b);
+  assert.equal(b.stats().lines, 16);
+  a.undoMove(mark);
+  sync(a, b);
+  assert.equal(b.stats().lines, 14);
+  assert.equal(a.stats().lines, 14);
 });

@@ -14,6 +14,22 @@ import { dailyKey } from './generator.js';
 import { achievements } from './services/achievements.js';
 
 const DAILY_BONUS_SHOWN = 60;
+
+// Android tətbiqi (Capacitor) yoxsa brauzer/PWA
+export function isNativeApp() {
+  const C = window.Capacitor;
+  return !!(C && C.isNativePlatform && C.isNativePlatform());
+}
+// Yığma nömrəsi: CI version.json-a commit SHA-nı yazır (Pages və APK). Yerli işdə fayl yoxdur → ''.
+let buildIdP = null;
+export function buildId() {
+  if (!buildIdP)
+    buildIdP = fetch('version.json', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => (j && typeof j.sha === 'string' ? j.sha.slice(0, 7) : ''))
+      .catch(() => '');
+  return buildIdP;
+}
 // Səs paketlərinin rəngi (kartdakı ikon)
 // Lövhə ikonu (şəbəkə)
 const BOARD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/></svg>';
@@ -56,7 +72,11 @@ export class UI {
       $('.lbl', b).textContent = t(b.dataset.b);
     });
     tap($('#btnPause'), () => this.openPause());
-    tap($('#stuckPanel .st-end'), () => this.game && this.game.endStuck());
+    tap($('#stuckPanel .rs-end'), () => this.game && this.game.endStuck());
+    tap($('#stuckPanel .rs-opts'), (e) => {
+      const b = e.target.closest('.rs-opt');
+      if (b) this.rescueUse(b.dataset.b);
+    });
     $('#coinBox').addEventListener('click', () => {
       audio.click();
       this.openShop();
@@ -96,19 +116,84 @@ export class UI {
 
   _stuckTexts() {
     const p = $('#stuckPanel');
-    $('b', p).textContent = t('gameOver');
-    $('span', p).textContent = t('stuckText');
-    $('.st-end', p).textContent = t('stuckEnd');
+    $('#rsTitle', p).textContent = t('gameOver');
+    $('.rs-sub', p).textContent = t('stuckText');
+    $('.rs-end', p).textContent = t('stuckEnd');
   }
 
-  // "Yer qalmadı" paneli: oyunçunun gücləndiricisi var — istifadə et və ya oyunu bitir
+  // ─── Yer qalmadı: xilas kartı ───
+  // Lövhənin üstündə açılır (lövhə onsuz da doludur; səbətdəki sığmayan fiqurlar görünür qalır).
+  // Hər seçim: var (× say) → işlət; yoxdur, kristal çatır (◆ qiymət) → al və işlət; mümkün deyil → sönük.
   updateStuck() {
     const g = this.game;
-    const on = !!(g && g.stuck && g.state === 'play' && !g.bombMode);
+    const on = !!(g && g.stuck && g.stuckShown && g.state === 'play' && !g.bombMode && this.screen === 'game');
     const p = $('#stuckPanel');
-    if (on && !p.classList.contains('show')) this._stuckTexts();
+    if (on) {
+      if (!p.classList.contains('show')) this._stuckTexts();
+      this._renderRescue();
+      const L = g.L;
+      if (L) {
+        p.style.left = L.boardX + 'px';
+        p.style.top = L.boardY + 'px';
+        p.style.width = L.B + 'px';
+        p.style.height = L.B + 'px';
+      }
+    }
     p.classList.toggle('show', on);
+    p.setAttribute('aria-hidden', on ? 'false' : 'true');
     this.updateBoosters();
+  }
+
+  _renderRescue() {
+    const g = this.game;
+    const box = $('#stuckPanel .rs-opts');
+    box.innerHTML = ['bomb', 'refresh', 'undo']
+      .map((id) => {
+        const st = g.rescueOption(id);
+        const n = progress.booster(id);
+        const price = BOOSTERS[id].price;
+        const cost =
+          st === 'own'
+            ? `<em class="rs-cost own">× ${n}</em>`
+            : id === 'undo' && !g.undoSnap
+              ? `<em class="rs-cost na">—</em>`
+              : `<em class="rs-cost ${st === 'buy' ? 'buy' : 'poor'}">${ICON.gem}${price}</em>`;
+        return `<button class="rs-opt b-${id} ${st ? '' : 'off'}" type="button" data-b="${id}" aria-disabled="${st ? 'false' : 'true'}">
+          <span class="rs-ic">${ICON[id]}</span><b>${t(id)}</b><small>${t('rs_' + id)}</small>${cost}</button>`;
+      })
+      .join('');
+  }
+
+  // Xilas kartında seçim: lazımdırsa kristalla al, sonra işlət
+  rescueUse(id) {
+    const g = this.game;
+    if (!g || !g.stuck || g.state !== 'play') return;
+    const st = g.rescueOption(id);
+    if (!st) {
+      haptics.light();
+      if (id === 'undo' && !g.undoSnap) this.toast(t('noUndo'));
+      else {
+        this.toast(t('noCoins'));
+        this.shakeCoins();
+      }
+      return;
+    }
+    if (st === 'buy') {
+      if (!rewards.buyBooster(id)) {
+        this.toast(t('noCoins'));
+        this.shakeCoins();
+        return;
+      }
+      audio.coin();
+      this.updateCoins && this.updateCoins();
+    }
+    if (id === 'bomb') g.startBomb();
+    else if (id === 'undo') {
+      if (progress.useBooster('undo')) g.undo();
+    } else if (id === 'refresh') {
+      if (progress.useBooster('refresh')) g.refresh();
+    }
+    this.updateStuck();
   }
 
   // ─── HUD ───
@@ -152,8 +237,6 @@ export class UI {
 
   updateBoosters() {
     const g = this.game;
-    // İlişmə vəziyyətində kömək edə bilən gücləndiricilər parıldayır
-    const stuck = !!(g && g.stuck && g.state === 'play' && !g.bombMode);
     document.querySelectorAll('#boosters .booster').forEach((b) => {
       const id = b.dataset.b;
       const n = progress.booster(id);
@@ -165,7 +248,6 @@ export class UI {
       if (g && g.isDaily) disabled = true;
       b.classList.toggle('disabled', disabled);
       b.classList.toggle('active', id === 'bomb' && g && g.bombMode);
-      b.classList.toggle('hint', stuck && !disabled && n > 0);
     });
   }
 
@@ -342,7 +424,7 @@ export class UI {
       <div class="slot slot-gift"></div>
       <div class="logo">
         <div class="logo-gems"><i></i><i></i><i></i><i></i></div>
-        <h1 class="logo-title">PRİZMA</h1>
+        <h1 class="logo-title"><span class="lt-glow" aria-hidden="true">PRİZMA</span><span class="lt-text">PRİZMA</span></h1>
         <p class="logo-sub">${t('subtitle')}</p>
       </div>
       <div class="home-best">${ICON.crown}<span>${t('best')}</span><b id="homeBest"></b></div>
@@ -596,7 +678,12 @@ export class UI {
     setTimeout(() => wrap.remove(), 220);
     const top = this.modalStack[this.modalStack.length - 1];
     if (top) top.classList.remove('under');
-    else $('#app').classList.remove('modal-open');
+    // Arxa fondakı fasiləsiz animasiyalar pəncərə tam bağlanandan SONRA davam edir:
+    // bağlanma kadrlarında GPU həm sönən pəncərəni, həm də fonu yenidən çəkməyə məcbur olmasın
+    else
+      setTimeout(() => {
+        if (!this.modalStack.length) $('#app').classList.remove('modal-open');
+      }, 230);
     if (wrap._onClose) wrap._onClose();
   }
 
@@ -716,8 +803,42 @@ export class UI {
   }
 
   // ─── Oyun sonu ───
+  // ─── Oyun sonu bildirişləri ───
+  // Oyun bitəndə səviyyə artımı və yeni uğurlar yuxarıda lövhə/bildiriş kimi çıxanda pəncərənin
+  // başlığını örtürdü. İndi oyun sonu pəncərəsi açıqdırsa (və ya açılmaq üzrədirsə) onun İÇİNDƏ
+  // göstərilir. Qaytarır: true — pəncərəyə yönəldildi (adi bildiriş göstərilməsin).
+  _goNotice(html, fallback) {
+    const body = this._goBody && this._goBody.isConnected && !this._goBody.closest('.closing') ? this._goBody : null;
+    if (body) {
+      this._goAppend(body, html);
+      return true;
+    }
+    const g = this.game;
+    if (g && g.finished && g.state === 'over' && g.mode !== 'adv') {
+      // _finishGame XP-ni pəncərədən bir an əvvəl verir — növbəyə qoy, pəncərə açılanda göstərilir
+      (this._goPending = this._goPending || []).push({ html, fallback });
+      clearTimeout(this._goPendingT);
+      this._goPendingT = setTimeout(() => {
+        // pəncərə açılmadısa (məs. Səyahət) — adi bildiriş
+        const left = this._goPending || [];
+        this._goPending = [];
+        left.forEach((n) => n.fallback && n.fallback());
+      }, 1500);
+      return true;
+    }
+    return false;
+  }
+
+  _goAppend(body, html) {
+    const box = $('.go-extra', body);
+    if (!box) return;
+    const n = el(html);
+    box.appendChild(n);
+    requestAnimationFrame(() => n.classList.add('show'));
+  }
+
   showGameOver(info) {
-    const { score, best, isRecord, earned, canRevive, reviveFree, toRecord, daily, dailyBonus } = info;
+    const { score, best, isRecord, earned, canRevive, reviveFree, toRecord, daily, dailyBonus, dailyTodayOpen } = info;
     const body = el(`<div class="go">
       ${daily ? `<div class="go-daily">${ICON.calendar}<span>${t('dailyChallenge')}</span></div>` : ''}
       ${isRecord ? `<div class="go-ribbon">${ICON.crown}<span>${t('newRecord')}</span></div>` : ''}
@@ -727,8 +848,15 @@ export class UI {
       ${dailyBonus ? `<div class="go-earned bonus">${ICON.gift}<span>${t('dailyBonus', { n: dailyBonus })}</span></div>` : ''}
       ${!isRecord && toRecord > 0 && toRecord < Math.max(1500, best * 0.35) ? `<div class="go-near">${t('toRecord', { n: fmt(toRecord) })}</div>` : ''}
       ${earned > 0 ? `<div class="go-earned">${ICON.gem}<span>${t('earned', { n: earned })}</span>${!daily && rewards.ads.isAvailable('gameover_double') ? `<button class="go-x2" aria-label="${t('adX2')}">${ICON.ad}<b>${t('adX2')}</b></button>` : ''}</div>` : ''}
-      ${daily ? `<div class="go-next">${ICON.lock}<span>${t('dailyNextIn', { t: timeToUtcMidnight() })}</span></div>` : ''}
+      <div class="go-extra"></div>
+      ${daily ? (dailyTodayOpen ? `<div class="go-next open">${ICON.calendar}<span>${t('dailyTodayReady')}</span></div>` : `<div class="go-next">${ICON.lock}<span>${t('dailyNextIn', { t: timeToUtcMidnight() })}</span></div>`) : ''}
     </div>`);
+    // səviyyə artımı / yeni uğurlar bu pəncərənin içində göstərilir (yuxarıdakı başlığı örtməsin)
+    this._goBody = body;
+    const pend = this._goPending || [];
+    this._goPending = [];
+    clearTimeout(this._goPendingT);
+    pend.forEach((n) => this._goAppend(body, n.html));
     const buttons = [];
     if (canRevive) {
       buttons.push({
@@ -1300,7 +1428,12 @@ export class UI {
       }
       const lang = getLang();
       body.appendChild(el(`<a class="privacy-link" href="${PRIVACY_URL}?lang=${lang}" target="_blank" rel="noopener">${t('privacyPolicy')}</a>`));
-      body.appendChild(el(`<p class="version">PRİZMA · ${t('version')} ${VERSION}</p>`));
+      // Versiya · platforma (veb / tətbiq) · yığma nömrəsi — telefonda hansı versiyanın açıq olduğunu görmək üçün
+      const ver = el(`<p class="version">PRİZMA · ${t('version')} ${VERSION} · ${isNativeApp() ? t('platApp') : t('platWeb')}<span class="v-build"></span></p>`);
+      body.appendChild(ver);
+      buildId().then((b) => {
+        if (b && ver.isConnected) $('.v-build', ver).textContent = ' · ' + b;
+      });
     };
     fill();
     const wrap = this.modal({ title: t('settings'), body, cls: 'settings-modal' });
@@ -1333,7 +1466,9 @@ export class UI {
   levelUp({ level, reward }) {
     audio.levelUp();
     haptics.success();
-    this.toast(`${t('levelUp', { n: level })} +${reward}`, 'star');
+    const show = () => this.toast(`${t('levelUp', { n: level })} +${reward}`, 'star');
+    const html = `<div class="go-chip lvl">${ICON.star}<span class="gc-txt">${t('levelUp', { n: level })}</span><em>${ICON.gem}+${fmt(reward)}</em></div>`;
+    if (!this._goNotice(html, show)) show();
   }
 
   missionDone() {

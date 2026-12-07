@@ -42,8 +42,8 @@ export function boardWritable(board, now = new Date()) {
 }
 
 // Firestore qaydaları ilə eyni yoxlama (rədd ediləcək yazmanı göndərməyək)
-export const SCORE_PER_MOVE = 2500;
-export const SCORE_SLACK = 5000;
+export const SCORE_PER_MOVE = 800;
+export const SCORE_SLACK = 10000;
 export const MIN_SEC_PER_MOVE = 0.35;
 
 export function entryPlausible(e) {

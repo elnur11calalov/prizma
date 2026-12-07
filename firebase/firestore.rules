@@ -91,8 +91,10 @@ service cloud.firestore {
         && e.score is int && e.score > 0 && e.score <= 10000000
         && e.moves is int && e.moves >= 1 && e.moves <= 200000
         && e.lines is int && e.lines >= 0 && e.lines <= e.moves * 6
-        // bir gedişə orta hesabla 2500 xaldan çox düşə bilməz (seriya vurğusu x5-də dayanır)
-        && e.score <= e.moves * 2500 + 5000
+        // bir gedişə orta hesabla 800 xaldan çox düşə bilməz: seriya vurğusu x5-də dayanır, bir xətt
+        // ~8 xana istəyir, gediş ~4 xana gətirir → uzun oyunda nəzəri tavan ~675/gediş (botun ən yaxşısı ~200).
+        // +10000 — qısa oyunda bir böyük partlayış (tam təmizlənmə) üçün ehtiyat
+        && e.score <= e.moves * 800 + 10000
         // insan bir gedişi 0.35 saniyədən tez edə bilməz; oyun 7 gündən uzun ola bilməz
         && e.duration is number && e.duration >= e.moves * 0.35 && e.duration <= 604800
         && e.at == request.time;

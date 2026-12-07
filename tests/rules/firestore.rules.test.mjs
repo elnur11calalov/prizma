@@ -162,10 +162,12 @@ test('ad/avatar dəyişikliyi 15 saniyə gözləmədən yenilənə bilər, xal i
   await assertFails(updateDoc(doc(a, ref), { name: 'Başqa', score: 9999, at: serverTimestamp() }));
 });
 
-test('xal limiti: gediş başına 2500', async () => {
+test('xal limiti: gediş başına 800 (+10000)', async () => {
   const ref = doc(db('alice'), 'leaderboards/all/entries/alice');
-  await assertSucceeds(setDoc(ref, entry({ score: 100 * 2500 + 5000, moves: 100, duration: 60 })));
-  await assertFails(setDoc(doc(db('bob'), 'leaderboards/all/entries/bob'), entry({ score: 100 * 2500 + 5001, moves: 100, duration: 60 })));
+  await assertSucceeds(setDoc(ref, entry({ score: 100 * 800 + 10000, moves: 100, duration: 60 })));
+  await assertFails(setDoc(doc(db('bob'), 'leaderboards/all/entries/bob'), entry({ score: 100 * 800 + 10001, moves: 100, duration: 60 })));
+  // köhnə limitlə keçən (gedişə 2500) saxta xal artıq rədd olunur
+  await assertFails(setDoc(doc(db('carol'), 'leaderboards/all/entries/carol'), entry({ score: 100 * 2500, moves: 100, duration: 60 })));
 });
 
 // ─── Açıq profil, dost kodu, dostlar ───

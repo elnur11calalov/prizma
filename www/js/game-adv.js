@@ -212,6 +212,7 @@ const methods = {
       for (let i = 0; i < 64; i++) if (this.advL.kind[i] === K_BOMB && this.advL.timer[i] < EXTRA_MOVES) this.advL.timer[i] = EXTRA_MOVES;
     } else if (reason === 'jam') {
       const set = this._advRefill(true);
+      this.forcedTray = null; // dirçəliş yeni fiqurlar verir — "geri al"dan qalanlar artıq keçərsizdir
       this.tray = set.map((p) => ({ shape: p.shape, color: p.color, gem: p.gem, used: false, fits: true }));
       const now = performance.now();
       this.fx.trayAppear = [now, now + 70, now + 140];

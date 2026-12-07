@@ -2,6 +2,11 @@
 // Saf JS — yaddaş və DOM-dan asılı deyil (progress.js onu localStorage ilə əhatə edir).
 import { THEMES, MISSION_TEMPLATES, DAILY_REWARDS, SOUND_PACKS, WEEKLY_TEMPLATES, WEEKLY_COUNT, WEEKLY_CHEST, BOARDS, EFFECTS } from './config.js';
 
+// Bir gedişin dəyişdirdiyi göstəricilər (game.js _place) — "Geri al" onları geri qaytarır
+export const MOVE_STATS = ['blocks', 'moves', 'lines', 'clears', 'perfect'];
+export const MOVE_MAX_STATS = ['bestCombo', 'maxLines'];
+export const MOVE_MISSIONS = ['blocks', 'lines', 'combo', 'linesGame', 'double', 'multi', 'perfect', 'score'];
+
 // Kolleksiya növləri: sinxron sahəsi, seçim açarı (LWW), siyahı və pulsuz element
 export const COSMETICS = {
   theme: { set: 'th', lw: 'theme', list: THEMES, def: 'prism' },
@@ -235,6 +240,35 @@ export class ProfileModel {
     if (moves > me.mx.longestGame) me.mx.longestGame = moves;
     this.changed();
   }
+  // ─── "Geri al": bir gedişin profildəki izi ───
+  // Gediş bu göstəriciləri artırır; geri alınanda əvvəlki dəyərə qayıdırlar ki, gedişi təkrarlayan
+  // oyunçu xətləri, blokları, tapşırıqları ikiqat saymasın. Oyun vaxtı (time) real vaxtdır — qayıtmır.
+  // Tapşırıqlarda yalnız irəliləyiş (p) qayıdır: "alındı" (cl) və siyahı toxunulmazdır; gün/həftə
+  // dəyişibsə (gecəyarısı) həmin sahəyə toxunulmur. Cihaz öz replikasını tam əvəz edir — azalma
+  // sinxronu pozmur (docs/SYNC.md).
+  moveMark() {
+    const me = this.me;
+    const pick = (o, keys) => Object.fromEntries(keys.map((k) => [k, o[k] || 0]));
+    const prog = (f) => ({ day: me[f].day, p: pick(me[f].p, MOVE_MISSIONS) });
+    return { st: pick(me.st, MOVE_STATS), mx: pick(me.mx, MOVE_MAX_STATS), ms: prog('ms'), wk: prog('wk') };
+  }
+  undoMove(mark) {
+    if (!mark) return false;
+    const me = this.me;
+    for (const k of MOVE_STATS) if (k in mark.st) me.st[k] = mark.st[k];
+    for (const k of MOVE_MAX_STATS) if (k in mark.mx) me.mx[k] = mark.mx[k];
+    for (const f of ['ms', 'wk']) {
+      const m = mark[f];
+      if (!m || me[f].day !== m.day) continue;
+      for (const k of MOVE_MISSIONS) {
+        if (m.p[k]) me[f].p[k] = m.p[k];
+        else delete me[f].p[k];
+      }
+    }
+    this.changed();
+    return true;
+  }
+
   stat(k, v, mode = 'add') {
     if (MAX_STATS.includes(k) || mode === 'max') {
       if (v > (this.me.mx[k] || 0)) {

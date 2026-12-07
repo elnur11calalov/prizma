@@ -435,72 +435,164 @@ svg {
   transform: translateX(-50%) translateY(0);
 }
 
-/* "Yer qalmadı" paneli: gücləndirici ilə davam et və ya oyunu bitir */
-.stuck-panel {
+/* ─── Yer qalmadı: xilas kartı (lövhənin üstündə) ───
+   Mövqe və ölçü JS-dən lövhəyə görə verilir (ui.js updateStuck). Keçid yalnız sürüşmə + şəffaflıq
+   (miqyas yox — zəif GPU-da yenidən çəkilmə yaratmasın). */
+.rescue {
   position: absolute;
-  left: 50%;
-  bottom: calc(var(--sab) + 84px);
-  z-index: 5;
+  z-index: 6;
   display: flex;
   align-items: center;
-  gap: 12px;
-  /* left:50% olan element yalnız ekranın yarısı enində sıxılır — eni açıq veririk */
-  width: min(360px, calc(100% - 24px));
+  justify-content: center;
+  padding: 6px;
   box-sizing: border-box;
-  padding: 10px 10px 10px 16px;
-  border-radius: 18px;
-  color: #fff;
-  background: rgba(22, 12, 54, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 24px rgba(255, 190, 60, 0.18);
-  transform: translateX(-50%) translateY(20px);
   opacity: 0;
+  transform: translateY(18px);
   pointer-events: none;
-  transition: opacity 0.2s, transform 0.3s var(--spring);
+  transition: opacity 0.2s, transform 0.32s var(--spring);
+  will-change: transform, opacity;
 }
-.stuck-panel.show {
+.rescue.show {
   opacity: 1;
-  transform: translateX(-50%) translateY(0);
+  transform: none;
   pointer-events: auto;
 }
-.stuck-panel .st-txt {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  line-height: 1.2;
+.rs-card {
+  width: 100%;
+  max-width: 400px;
+  box-sizing: border-box;
+  padding: 16px 12px 12px;
+  border-radius: 24px;
+  text-align: center;
+  color: #fff;
+  background: #1d1248 linear-gradient(180deg, #2c1d63 0%, #180f3e 100%);
+  border: 1px solid rgba(255, 211, 107, 0.45);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), 0 0 26px rgba(255, 190, 60, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
-.stuck-panel .st-txt b {
-  white-space: nowrap;
-  font-size: 16px;
+.rs-head b {
+  display: block;
+  font-size: 22px;
   font-weight: 1000;
+  line-height: 1.15;
   color: #ffd36b;
 }
-.stuck-panel .st-txt span {
-  font-size: 12.5px;
+.rs-head .rs-sub {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
   font-weight: 700;
+  line-height: 1.25;
   opacity: 0.85;
 }
-.stuck-panel .st-end {
-  flex: none;
-  padding: 9px 14px;
-  border-radius: 12px;
+.rs-opts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 14px 0 10px;
+}
+.rs-opt {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 10px 4px 8px;
+  border-radius: 16px;
   font: inherit;
-  font-size: 13.5px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+.rs-opt:active {
+  transform: translateY(2px);
+}
+.rs-opt .rs-ic {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+.rs-opt .rs-ic svg {
+  width: 24px;
+  height: 24px;
+}
+.rs-opt.b-bomb .rs-ic { background: rgba(255, 90, 110, 0.18); }
+.rs-opt.b-refresh .rs-ic { background: rgba(90, 255, 160, 0.15); }
+.rs-opt.b-undo .rs-ic { background: rgba(90, 190, 255, 0.17); }
+.rs-opt b {
+  font-size: 14px;
   font-weight: 900;
   color: #fff;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.rs-opt small {
+  min-height: 2.4em;
+  text-wrap: balance;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.7);
+}
+.rs-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 2px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-style: normal;
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+}
+.rs-cost svg {
+  width: 13px;
+  height: 13px;
+}
+.rs-cost.own {
+  color: #1b1144;
+  background: #ffd36b;
+}
+.rs-cost.buy {
+  background: rgba(110, 200, 255, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(110, 200, 255, 0.5);
+}
+.rs-cost.poor {
+  color: #ff9aa6;
+}
+.rs-opt.off {
+  opacity: 0.42;
+}
+.rs-end {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 900;
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   cursor: pointer;
 }
-.stuck-panel .st-end:active {
-  transform: scale(0.94);
+.rs-end:active {
+  transform: translateY(2px);
 }
-.booster.hint {
-  border-color: rgba(255, 211, 107, 0.9);
-  box-shadow: 0 0 22px rgba(255, 190, 60, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  animation: pulse 0.9s infinite;
+/* kiçik lövhələr (qısa ekranlar): kart sıxılır */
+@media (max-height: 640px) {
+  .rs-card { padding: 12px 10px 10px; }
+  .rs-head b { font-size: 19px; }
+  .rs-opts { margin: 10px 0 8px; gap: 6px; }
+  .rs-opt { padding: 8px 3px 6px; }
+  .rs-opt .rs-ic { width: 36px; height: 36px; }
+  .rs-opt small { display: none; }
+  .rs-end { padding: 9px 12px; }
 }
 
 /* ─── Ekran keçidləri ─── */
@@ -627,13 +719,29 @@ svg {
   font-size: clamp(54px, 17vw, 92px);
   letter-spacing: 2px;
   line-height: 1;
+  position: relative;
+}
+/* Kölgə və parıltı ayrıca, HƏRƏKƏTSİZ alt təbəqədədir (.lt-glow) — rəng axını (.lt-text) hər kadr
+   yenidən çəkiləndə 24px bulanıq filtr də hər kadr yenidən hesablanmasın (zəif GPU-da ağır idi) */
+.logo-title .lt-glow {
+  position: absolute;
+  inset: 0;
+  color: rgba(0, 0, 0, 0.25);
+  text-shadow: 0 0 24px rgba(180, 120, 255, 0.45);
+  transform: translateY(4px);
+  pointer-events: none;
+}
+.logo-title .lt-text {
+  position: relative;
+  display: block;
   background: linear-gradient(100deg, #ff7aa0 0%, #ffd23f 22%, #5ff2b0 42%, #4fd9ff 60%, #b98cff 80%, #ff7aa0 100%);
   background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.25)) drop-shadow(0 0 24px rgba(180, 120, 255, 0.45));
   animation: shimmer 6s linear infinite;
+  /* öz qatında: rəng axını yalnız loqonu yenidən çəkir, bütün ana ekranı yox */
+  will-change: transform;
 }
 @keyframes shimmer {
   to { background-position: 200% 0; }
@@ -1030,13 +1138,20 @@ svg {
   -webkit-overflow-scrolling: touch;
   padding: 22px 18px 18px;
   border-radius: 30px;
-  background: linear-gradient(180deg, #2f1f66 0%, #1b1144 100%);
+  /* background-color: qradiyentin altında qatı rəng — kafel gecikəndə belə pəncərə şəffaf görünmür */
+  background: #251959 linear-gradient(180deg, #2f1f66 0%, #1b1144 100%);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.15);
   text-align: center;
-  transform: scale(0.85) translateY(20px);
+  /* Keçidlərdə YALNIZ sürüşmə və şəffaflıq — miqyas (scale) yox.
+     scale animasiyası bitəndə Chrome böyük pəncərəni yeni ölçüdə yenidən çəkir (re-raster);
+     zəif telefonlarda bu 1-2 kadr gecikir və pəncərə həmin kadrlarda şəffaf görünür, arxadakı
+     ekran "qarışır". Sürüşmə yenidən çəkilmə tələb etmir. will-change — pəncərə həmişə öz
+     qatındadır: animasiya bitəndə qatdan-qata köçmür (bu da yenidən çəkilmədir). */
+  transform: translateY(26px);
   opacity: 0;
-  transition: transform 0.38s var(--spring), opacity 0.2s;
+  transition: transform 0.34s var(--spring), opacity 0.18s;
+  will-change: transform, opacity;
   touch-action: pan-y;
 }
 .modal-wrap.open .modal-backdrop {
@@ -1047,9 +1162,9 @@ svg {
   opacity: 1;
 }
 .modal-wrap.closing .modal {
-  transform: scale(0.92);
+  transform: translateY(16px);
   opacity: 0;
-  transition: transform 0.2s, opacity 0.2s;
+  transition: transform 0.2s, opacity 0.18s;
 }
 .modal-x {
   position: absolute;
@@ -1738,7 +1853,7 @@ svg {
 /* Az animasiya rejimi */
 .reduced .orb,
 .reduced .stars,
-.reduced .logo-title,
+.reduced .logo-title .lt-text,
 .reduced .logo-gems,
 .reduced .btn-play,
 .reduced .gift-fab,
@@ -2122,6 +2237,16 @@ svg {
 /* Avatar seçimi: kateqoriyalar, əfsanəvi və bağlı avatarlar */
 .avatar-modal .modal {
   width: min(100%, 430px);
+}
+/* Dar telefon (≤380px): 4 avatar (4×70px + aralıqlar) pəncərənin 296px-lik daxilinə sığmırdı —
+   4-cü sütun sağ kənardan kəsilirdi. Aralıq və daxili boşluq kiçilir: 4×66 + 3×4 = 276px */
+@media (max-width: 380px) {
+  .av-grid {
+    gap: 8px 4px;
+  }
+  .av-item {
+    padding: 2px;
+  }
 }
 .av-cat {
   display: flex;
@@ -3241,15 +3366,17 @@ svg {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: -60%;
+  left: 0;
   width: 40%;
   background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+  /* transform ilə (left yox): hər kadr düzülüş və yenidən çəkilmə tələb etmir */
+  transform: translateX(-150%);
   animation: achShine 2.6s ease-in-out infinite;
   pointer-events: none;
 }
 @keyframes achShine {
-  0%, 30% { left: -60%; }
-  100% { left: 130%; }
+  0%, 30% { transform: translateX(-150%); }
+  100% { transform: translateX(325%); }
 }
 .ach-card.done {
   background: linear-gradient(110deg, var(--cb), rgba(255, 255, 255, 0.03));
@@ -3630,6 +3757,90 @@ svg {
   width: 16px;
   height: 16px;
 }
+/* dünənki gündəlik oyun bitdi — bugünkü çağırış artıq açıqdır */
+.go-next.open {
+  color: #8dffbf;
+  opacity: 1;
+}
+
+/* Oyun sonu pəncərəsinin içində: səviyyə artımı və yeni uğurlar (yuxarıdakı bildirişlərin yerinə) */
+.go-extra {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.go-extra:not(:empty) {
+  margin-top: 10px;
+}
+.go-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 300px;
+  box-sizing: border-box;
+  padding: 6px 12px 6px 8px;
+  border-radius: 14px;
+  text-align: left;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.25s, transform 0.35s var(--spring);
+}
+.go-chip.show {
+  opacity: 1;
+  transform: none;
+}
+.go-chip > svg {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  color: #ffd36b;
+}
+.go-chip .medal.sm {
+  --sz: 32px;
+}
+.go-chip .gc-txt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  font-weight: 900;
+  font-size: 14px;
+}
+.go-chip .gc-txt small {
+  font-size: 11px;
+  font-weight: 800;
+  opacity: 0.7;
+}
+.go-chip .gc-txt b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.go-chip em {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-style: normal;
+  font-weight: 900;
+  font-size: 13px;
+  color: #ffd36b;
+}
+.go-chip em svg {
+  width: 15px;
+  height: 15px;
+}
+.go-chip.lvl {
+  border-color: rgba(255, 211, 107, 0.35);
+}
+.go-chip.ach {
+  border-color: var(--ca, rgba(255, 255, 255, 0.12));
+}
 
 /* ───────── Pəncərələr üst-üstə: ekran heç vaxt "gedib-gəlmir" ───────── */
 /* Qayda: alttakı pəncərə HEÇ VAXT sönmür (şəffaflığı 1 qalır) — yalnız azca geri çəkilir və qaralır.
@@ -3638,10 +3849,11 @@ svg {
   background: rgba(6, 2, 22, 0.52);
   transition: opacity 0.2s;
 }
-/* üstdəki pəncərə ilk kadrdan tam qatıdır — iki pəncərənin yazıları üst-üstə görünmür */
+/* üstdəki pəncərə ilk kadrdan tam qatıdır — iki pəncərənin yazıları üst-üstə görünmür.
+   Yalnız sürüşür (miqyas yox — yuxarıdakı .modal qeydinə bax) */
 .modal-wrap.stacked .modal {
   opacity: 1;
-  transform: translateY(16px) scale(0.94);
+  transform: translateY(22px);
   transition: transform 0.3s var(--spring), opacity 0.1s;
 }
 .modal-wrap.stacked.open .modal {
@@ -3649,15 +3861,15 @@ svg {
 }
 .modal-wrap.stacked.closing .modal {
   opacity: 0;
-  transform: translateY(14px) scale(0.95);
-  transition: transform 0.16s, opacity 0.1s;
+  transform: translateY(16px);
+  transition: transform 0.16s, opacity 0.12s;
 }
+/* alttakı pəncərə yerindən tərpənmir (yenidən çəkilmir) — üstdəkinin qaranlıq fonu onu kölgələyir */
 .modal-wrap.under .modal,
 .modal-wrap.open.under .modal {
   opacity: 1;
-  transform: scale(0.95);
+  transform: none;
   pointer-events: none;
-  transition: transform 0.32s var(--spring);
 }
 /* Əvəzetmə (replaceModals): yeni pəncərə köhnəsinin üstündə açılır, ikinci qaranlıq fon gətirmir;
    köhnəsi yenisi göründükdən sonra yumşaq sönür */
@@ -3667,9 +3879,9 @@ svg {
 .modal-wrap.gone .modal,
 .modal-wrap.open.gone .modal {
   opacity: 0;
-  transform: scale(0.95);
+  transform: none;
   pointer-events: none;
-  transition: opacity 0.18s 0.08s, transform 0.25s;
+  transition: opacity 0.18s 0.08s;
 }
 /* Pəncərə açıqkən arxa fondakı fasiləsiz animasiyalar dayanır:
    alt qatlar hər kadr yenidən çəkilmir — zəif cihazlarda yanıb-sönmə və titrəmə olmur */
@@ -3677,7 +3889,7 @@ svg {
 #app.modal-open .stars,
 #app.modal-open .logo-gems,
 #app.modal-open .logo-gems i,
-#app.modal-open .logo-title,
+#app.modal-open .logo-title .lt-text,
 #app.modal-open .btn-play,
 #app.modal-open .gift-fab,
 #app.modal-open .dot,

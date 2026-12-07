@@ -23,7 +23,8 @@ test('liderbord qeydi: qaydalarla uyğun yoxlama', () => {
   assert.equal(ok.duration, 95.4);
   assert.equal(ok.photo, 'https://lh3.googleusercontent.com/a/x');
   assert.ok(entryPlausible(ok));
-  assert.ok(!entryPlausible({ ...ok, score: 80 * 2500 + 5001 }));
+  assert.ok(entryPlausible({ ...ok, score: 80 * 800 + 10000 }));
+  assert.ok(!entryPlausible({ ...ok, score: 80 * 800 + 10001 }));
   assert.ok(!entryPlausible({ ...ok, duration: 10 }));
   assert.ok(!entryPlausible({ ...ok, lines: 481 }));
   const noPhoto = buildEntry({ score: 10, moves: 1, lines: 0, duration: 1 }, { name: 'A', avatar: 'a3', photo: 'https://x/y' });

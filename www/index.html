@@ -49,9 +49,13 @@
 
     <div id="liveRecord" class="live-record"></div>
     <div id="bombHint" class="bomb-hint"></div>
-    <div id="stuckPanel" class="stuck-panel" role="alert">
-      <div class="st-txt"><b></b><span></span></div>
-      <button class="st-end" type="button"></button>
+    <!-- Yer qalmadı: xilas kartı (lövhənin üstündə; mövqe ui.js updateStuck-da lövhəyə görə verilir) -->
+    <div id="stuckPanel" class="rescue" role="alertdialog" aria-labelledby="rsTitle">
+      <div class="rs-card">
+        <div class="rs-head"><b id="rsTitle"></b><span class="rs-sub"></span></div>
+        <div class="rs-opts"></div>
+        <button class="rs-end" type="button"></button>
+      </div>
     </div>
 
     <footer id="boosters">
