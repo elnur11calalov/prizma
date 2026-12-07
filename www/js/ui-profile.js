@@ -11,6 +11,7 @@ import { VERSION } from './config.js';
 import { validateName, NAME_MAX } from './names.js';
 import { $, el, tap, esc } from './dom.js';
 import { achievements } from './services/achievements.js';
+import { analytics } from './services/analytics.js';
 
 function ago(ts) {
   if (!ts) return '';
@@ -286,6 +287,7 @@ const methods = {
         audio.reward();
         haptics.success();
         this.toast(t('welcome', { name: esc(progress.name || '') }), 'check');
+        analytics.track('login', { method: 'google' });
         this.renderHome();
         this._renderProfile();
       }

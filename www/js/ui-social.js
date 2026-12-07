@@ -7,6 +7,9 @@ import { haptics } from './haptics.js';
 import { leaderboard, SocialError } from './services/leaderboard.js';
 import { achievements } from './services/achievements.js';
 import { monthBoard, dayBoard, CODE_LEN } from './social.js';
+import { SITE_URL } from './config.js';
+import { shareContent } from './share.js';
+import { analytics } from './services/analytics.js';
 import { dailyKey } from './generator.js';
 import { $, el, tap, esc } from './dom.js';
 
@@ -457,7 +460,7 @@ const methods = {
       .catch(() => {
         if (codeEl.isConnected) codeEl.textContent = '—';
       });
-    const shareText = () => t('fr_shareText', { code });
+    const shareText = () => t('fr_shareText', { code, url: `${SITE_URL}?friend=${encodeURIComponent(code)}` });
     tap($('[data-act="copy"]', root), async () => {
       if (!code) return;
       await copyText(code);
@@ -465,17 +468,9 @@ const methods = {
     });
     tap($('[data-act="share"]', root), async () => {
       if (!code) return;
-      const text = shareText();
-      const C = window.Capacitor;
-      try {
-        const Share = C && C.isNativePlatform && C.isNativePlatform() && ((C.Plugins && C.Plugins.Share) || (C.registerPlugin && C.registerPlugin('Share')));
-        if (Share) return void (await Share.share({ text, dialogTitle: t('fr_share') }));
-        if (navigator.share) return void (await navigator.share({ text }));
-      } catch {
-        /* ləğv edildi və ya dəstəklənmir */
-      }
-      await copyText(text);
-      this.toast(t('dg_copied'), 'check');
+      const method = await shareContent({ text: shareText(), title: t('fr_share') });
+      analytics.track('share', { content_type: 'friend_code', method });
+      if (method === 'copy') this.toast(t('dg_copied'), 'check');
     });
     const input = $('.fr-input', root);
     if (this._lb && this._lb.prefillCode) {

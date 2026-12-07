@@ -4,7 +4,7 @@
 
 export const GRID = 8;
 export const SAVE_KEY = 'prizma.save.v1';
-export const VERSION = '1.7.0';
+export const VERSION = '1.8.0';
 // Məxfilik siyasəti və hesab silmə səhifələri (GitHub Pages; tools/gen-legal.py yaradır)
 export const SITE_URL = 'https://elnur11calalov.github.io/prizma/';
 export const PRIVACY_URL = SITE_URL + 'privacy.html';

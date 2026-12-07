@@ -10,6 +10,7 @@ import { progress } from './progress.js';
 import { rewards } from './services/rewards.js';
 import { t } from './i18n.js';
 import { storage } from './storage.js';
+import { analytics } from './services/analytics.js';
 
 export const ADV_SAVE_KEY = 'prizma.save.adv.v1';
 // Xilasetmə qiymətləri (kristal)
@@ -108,6 +109,7 @@ const methods = {
     this.cancelBomb(true);
     const level = this.level;
     const stars = starsFor(level, this.movesLeft);
+    analytics.track('level_end', { level: level.n, success: 1, stars, moves_left: this.movesLeft, score: this.score });
     const bonusMoves = this.movesLeft;
     const id = this.gameId;
     const L = this.L;
@@ -168,6 +170,7 @@ const methods = {
     this.preview = null;
     this.cancelBomb(true);
     this.advFailReason = reason;
+    analytics.track('level_end', { level: this.level.n, success: 0, reason, score: this.score });
     const id = this.gameId;
     let delay = 700;
     if (reason === 'bomb' && bombIdx >= 0) {

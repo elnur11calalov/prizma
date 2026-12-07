@@ -8,10 +8,15 @@ import { audio } from './audio.js';
 import { haptics } from './haptics.js';
 import { drawThemePreview } from './renderer.js';
 import { rewards } from './services/rewards.js';
+import { analytics } from './services/analytics.js';
+import { leaderboard } from './services/leaderboard.js';
+import { storage } from './storage.js';
+import { renderCard, shareText, shareContent, loadChallenge, clearChallenge, STANDING_MIN, DAILY_SHOT_KEY } from './share.js';
 
 import { $, el, tap, esc } from './dom.js';
 import { dailyKey } from './generator.js';
 import { achievements } from './services/achievements.js';
+
 
 const DAILY_BONUS_SHOWN = 60;
 
@@ -193,6 +198,7 @@ export class UI {
     } else if (id === 'refresh') {
       if (progress.useBooster('refresh')) g.refresh();
     }
+    analytics.track('booster_use', { id, how: st, stuck: true, mode: g.mode });
     this.updateStuck();
   }
 
@@ -313,6 +319,7 @@ export class UI {
     } else if (id === 'bomb') {
       g.startBomb();
     }
+    analytics.track('booster_use', { id, how: 'own', stuck: !!g.stuck, mode: g.mode });
     this.updateBoosters();
   }
 
@@ -563,21 +570,146 @@ export class UI {
   openDailyDone() {
     const key = dailyKey();
     const best = progress.dailyBest(key);
+    const shot = storage.get(DAILY_SHOT_KEY, null);
+    const ch = loadChallenge(storage);
+    const vs = ch && ch.kind === 'daily' && ch.key === key ? ch : null;
+    const share = { kind: 'daily', key, score: best, name: progress.name || '', board: shot && shot.key === key ? shot.board : null, vs, standing: null };
     const body = el(`<div class="ddone">
       <div class="ddone-ic">${ICON.check}</div>
       <p>${t('dailyDoneText')}</p>
       <div class="ddone-score"><span>${t('dailyResult')}</span><b>${fmt(best)}</b></div>
+      ${best > 0 ? `<button class="go-standing" type="button">${ICON.trophy}<span>${t('sh_loading')}</span></button>` : ''}
+      ${vs && best > 0 ? this._vsChip(vs, best) : ''}
       <div class="ddone-next">${ICON.lock}<span>${t('dailyNextIn', { t: timeToUtcMidnight() })}</span></div>
     </div>`);
-    this.modal({
-      title: t('dailyDoneTitle'),
-      body,
-      cls: 'small ddone-modal',
-      buttons: [
-        { label: t('leaderboard'), cls: 'primary', icon: 'trophy', onClick: () => (this.replaceModals(() => this.openLeaderboard('day')), false) },
+    const buttons =
+      best > 0
+        ? [
+            { label: t('sh_share'), cls: 'primary', icon: 'share', onClick: (b) => (this.shareResult(share, b), false) },
+            { label: t('leaderboard'), cls: 'secondary', icon: 'trophy', onClick: () => (this.replaceModals(() => this.openLeaderboard('day')), false) },
+            { label: t('close'), cls: 'ghost' },
+          ]
+        : [
+            { label: t('leaderboard'), cls: 'primary', icon: 'trophy', onClick: () => (this.replaceModals(() => this.openLeaderboard('day')), false) },
+            { label: t('close'), cls: 'ghost' },
+          ];
+    this.modal({ title: t('dailyDoneTitle'), body, cls: 'small ddone-modal', buttons });
+    const stBtn = $('.go-standing', body);
+    if (stBtn) {
+      tap(stBtn, () => this.replaceModals(() => this.openLeaderboard('day')));
+      this._loadStanding(stBtn, key, best).then((st) => (share.standing = st));
+    }
+  }
+
+  // ─── Paylaşım və müqayisə ───
+  // Bu gün neçənci yerdəsən: "#12 / 230 · oyunçuların 95%-dən yaxşı". Oflayn — "Liderborda bax".
+  _loadStanding(node, key, score) {
+    return leaderboard
+      .dailyStanding(key, score)
+      .then((st) => {
+        if (node.isConnected) {
+          node.innerHTML =
+            `${ICON.trophy}<span>${t('sh_place', { r: st.rank, n: st.total })}</span>` +
+            (st.total >= STANDING_MIN ? `<em>${t('sh_better', { p: st.pct })}</em>` : '') +
+            `<i class="chev">›</i>`;
+          node.classList.add('ready');
+        }
+        return st;
+      })
+      .catch(() => {
+        if (node.isConnected) node.innerHTML = `${ICON.trophy}<span>${t('sh_seeBoard')}</span><i class="chev">›</i>`;
+        return null;
+      });
+  }
+
+  // Link ilə gələn çağırışla müqayisə (oyun sonunda)
+  _vsChip(vs, score, compact = false) {
+    const res = score > vs.score ? 'win' : score === vs.score ? 'tie' : 'lose';
+    const txt = res === 'win' ? t('ch_won') : res === 'tie' ? t('ch_tie') : t('ch_lostBy', { n: fmt(vs.score - score) });
+    return `<div class="go-chip vs ${res} show">${ICON.flag}<span class="gc-txt">${compact ? '' : `<small>${esc(vs.name || t('ch_friend'))}: ${fmt(vs.score)}</small>`}<b>${txt}</b></span></div>`;
+  }
+
+  // Nəticəni paylaş: şəkil kartı + mətn + link (tətbiqdə — Android paylaşım pəncərəsi)
+  async shareResult(info, btn) {
+    if (this._sharing) return;
+    this._sharing = true;
+    if (btn) btn.classList.add('busy');
+    try {
+      let blob = null;
+      try {
+        blob = await renderCard(info);
+      } catch {
+        /* şəkilsiz — yalnız mətn və link */
+      }
+      const method = await shareContent({ text: shareText(info), blob, title: 'PRİZMA' });
+      analytics.track('share', { content_type: info.kind, method });
+      if (method === 'copy') this.toast(t('sh_copied'), 'check');
+    } finally {
+      this._sharing = false;
+      if (btn) btn.classList.remove('busy');
+    }
+  }
+
+  // Pəncərədən gündəlik çağırışa: yeni/bitmiş halda növbəti pəncərə (qaydalar/nəticə) köhnəsini əvəz edir,
+  // yarımçıq oyun isə dərhal açılır (true — bu pəncərə bağlansın)
+  _dailyFromModal() {
+    if (this.game && this.game.dailyState() === 'resume') {
+      this.handlers.playDaily();
+      return true;
+    }
+    this.replaceModals(() => this.handlers.playDaily());
+    return false;
+  }
+
+  // Dostdan gələn link: ?d=GÜN&s=XAL&n=AD və ya ?r=XAL&n=AD
+  openChallenge(ch) {
+    const name = esc(ch.name || t('ch_friend'));
+    const today = dailyKey();
+    const h = this.handlers;
+    let html;
+    let buttons;
+    if (ch.kind === 'daily' && ch.key !== today) {
+      html = `<div class="chal"><div class="chal-ic">${ICON.calendar}</div><p class="chal-txt">${t('ch_expired')}</p></div>`;
+      buttons = [
+        { label: t('ch_playToday'), cls: 'primary big', icon: 'play', onClick: () => this._dailyFromModal() },
+        { label: t('ch_later'), cls: 'ghost' },
+      ];
+    } else if (ch.kind === 'daily' && this.game && this.game.dailyState() === 'done') {
+      // bugünkü çağırışı artıq oynamısan — nəticələr müqayisə olunur
+      const mine = progress.dailyBest(today);
+      const shot = storage.get(DAILY_SHOT_KEY, null);
+      const share = { kind: 'daily', key: today, score: mine, name: progress.name || '', board: shot && shot.key === today ? shot.board : null, vs: ch, standing: null };
+      html = `<div class="chal">
+        <div class="chal-vs"><div><small>${name}</small><b>${fmt(ch.score)}</b></div><i>VS</i><div class="me"><small>${t('ch_you')}</small><b>${fmt(mine)}</b></div></div>
+        ${this._vsChip(ch, mine, true)}</div>`;
+      buttons = [
+        { label: t('sh_share'), cls: 'primary big', icon: 'share', onClick: (b) => (this.shareResult(share, b), false) },
         { label: t('close'), cls: 'ghost' },
-      ],
-    });
+      ];
+    } else {
+      const daily = ch.kind === 'daily';
+      html = `<div class="chal">
+        <div class="chal-ic">${ICON.flag}</div>
+        <div class="chal-score">${fmt(ch.score)}</div>
+        <p class="chal-txt">${t(daily ? 'ch_daily' : 'ch_record', { name, s: fmt(ch.score) })}</p>
+        <p class="chal-sub">${t(daily ? 'ch_dailySub' : 'ch_recordSub')}</p></div>`;
+      buttons = [
+        {
+          label: t('ch_accept'),
+          cls: 'primary big',
+          icon: 'play',
+          onClick: () => {
+            analytics.track('challenge_accept', { kind: ch.kind });
+            if (daily) return this._dailyFromModal();
+            if (this.game && this.game.hasSave('classic')) h.resume();
+            else h.play();
+            return true;
+          },
+        },
+        { label: t('ch_later'), cls: 'ghost' },
+      ];
+    }
+    this.modal({ title: t('ch_title'), body: el(html), cls: 'small chal-modal', buttons });
   }
 
   // Oyun zamanı rejim nişanı (gündəlik çağırış)
@@ -613,6 +745,7 @@ export class UI {
   }
 
   showScreen(name) {
+    if (this.screen !== name) analytics.track('screen_view', { firebase_screen: name, firebase_screen_class: name });
     this.screen = name;
     const app = $('#app');
     app.dataset.screen = name;
@@ -644,7 +777,7 @@ export class UI {
     for (const b of buttons) {
       const node = el(`<button class="btn ${b.cls || ''}">${b.icon ? ICON[b.icon] : ''}<span>${b.label}</span>${b.sub ? `<small>${b.sub}</small>` : ''}</button>`);
       tap(node, () => {
-        const r = b.onClick ? b.onClick() : true;
+        const r = b.onClick ? b.onClick(node) : true;
         if (r !== false) close();
       });
       btns.appendChild(node);
@@ -838,13 +971,22 @@ export class UI {
   }
 
   showGameOver(info) {
-    const { score, best, isRecord, earned, canRevive, reviveFree, toRecord, daily, dailyBonus, dailyTodayOpen } = info;
+    const { score, best, isRecord, earned, canRevive, reviveFree, toRecord, daily, dailyBonus, dailyTodayOpen, dailyKey: dKey, board } = info;
+    // Link ilə gələn çağırış: gündəlikdə — həmin günün oyunu, klassikdə — rekord çağırışı (bir dəfəlik)
+    const ch = loadChallenge(storage);
+    const vs = ch && ((daily && ch.kind === 'daily' && ch.key === dKey) || (!daily && ch.kind === 'record')) ? ch : null;
+    if (vs && !daily) clearChallenge(storage);
+    // Paylaşım məlumatı (müqayisə yüklənəndə standing əlavə olunur)
+    const share = { kind: daily ? 'daily' : 'record', key: dKey, score, name: progress.name || '', board, vs, standing: null };
     const body = el(`<div class="go">
       ${daily ? `<div class="go-daily">${ICON.calendar}<span>${t('dailyChallenge')}</span></div>` : ''}
       ${isRecord ? `<div class="go-ribbon">${ICON.crown}<span>${t('newRecord')}</span></div>` : ''}
       <div class="go-label">${t('score')}</div>
       <div class="go-score" id="goScore">0</div>
       <div class="go-best">${ICON.crown}<span>${daily ? t('dailyResult') : t('best')}</span><b>${fmt(best)}</b></div>
+      ${daily ? `<button class="go-standing" type="button">${ICON.trophy}<span>${t('sh_loading')}</span></button>` : ''}
+      ${vs ? this._vsChip(vs, score) : ''}
+      ${isRecord && !daily ? `<button class="go-sharepill" type="button">${ICON.share}<span>${t('sh_shareRecord')}</span></button>` : ''}
       ${dailyBonus ? `<div class="go-earned bonus">${ICON.gift}<span>${t('dailyBonus', { n: dailyBonus })}</span></div>` : ''}
       ${!isRecord && toRecord > 0 && toRecord < Math.max(1500, best * 0.35) ? `<div class="go-near">${t('toRecord', { n: fmt(toRecord) })}</div>` : ''}
       ${earned > 0 ? `<div class="go-earned">${ICON.gem}<span>${t('earned', { n: earned })}</span>${!daily && rewards.ads.isAvailable('gameover_double') ? `<button class="go-x2" aria-label="${t('adX2')}">${ICON.ad}<b>${t('adX2')}</b></button>` : ''}</div>` : ''}
@@ -890,14 +1032,23 @@ export class UI {
         });
     }
     if (daily) {
-      // Gündəlik çağırış təkrarlanmır: liderborda bax və ya klassik oyna
-      buttons.push({ label: t('leaderboard'), cls: 'primary big', icon: 'trophy', onClick: () => (this.openLeaderboard('day'), false) });
+      // Gündəlik çağırış təkrarlanmır: nəticəni paylaş (hamı eyni fiqurlarla oynayır), liderborda bax, klassik oyna.
+      // Liderbord — yuxarıdakı "yer" düyməsində.
+      buttons.push({ label: t('sh_share'), cls: 'primary big', icon: 'share', onClick: (b) => (this.shareResult(share, b), false) });
       // yarımçıq klassik oyun varsa — "Klassik oyunu davam et" (silinmir)
       const resumeClassic = this.game && this.game.hasSave('classic');
       buttons.push({ label: t(resumeClassic ? 'continueClassic' : 'playClassic'), cls: 'secondary', icon: 'play', onClick: () => (this.betweenGames(() => this.handlers.playAgain()), true) });
     } else buttons.push({ label: t('playAgain'), cls: 'primary big', icon: 'restart', onClick: () => (this.betweenGames(() => this.handlers.playAgain()), true) });
     buttons.push({ label: t('home'), cls: 'ghost', icon: 'home', onClick: () => (this.betweenGames(() => this.handlers.home()), true) });
     const wrap = this.modal({ title: t('gameOver'), body, buttons, cls: 'gameover' + (isRecord ? ' record' : ''), dismissable: false });
+    // Gündəlik: bu gün neçənci yerdəsən (hamı eyni fiqurlarla oynayıb) — toxunanda liderbord
+    const stBtn = $('.go-standing', body);
+    if (stBtn) {
+      tap(stBtn, () => this.openLeaderboard('day'));
+      this._loadStanding(stBtn, dKey, score).then((st) => (share.standing = st));
+    }
+    const sp = $('.go-sharepill', body);
+    if (sp) tap(sp, () => this.shareResult(share, sp));
     const x2 = $('.go-x2', body);
     if (x2)
       tap(x2, () =>
@@ -1021,6 +1172,7 @@ export class UI {
     document.body.classList.add('ad-wait');
     try {
       const r = await rewards.watchAd(placement, onGranted);
+      if (r.rewarded) analytics.track('ad_reward', { placement });
       if (!r.rewarded) this.toast(t(r.reason === 'cancelled' ? 'adCancelled' : 'adNotReady'));
       return r.rewarded;
     } finally {
@@ -1404,6 +1556,8 @@ export class UI {
       body.appendChild(this._toggleRow('music', t('music'), 'music'));
       body.appendChild(this._toggleRow('vibrate', t('vibration'), 'vibration'));
       body.appendChild(this._toggleRow('motion', t('reducedMotion'), 'reducedMotion'));
+      body.appendChild(this._toggleRow('stats', t('set_analytics'), 'analytics'));
+      body.appendChild(el(`<p class="set-hint">${t('set_analyticsHint')}</p>`));
       const langRow = el(`<div class="lang-row"><span class="tr-ic">${ICON.globe}</span><span class="tr-lbl">${t('language')}</span>
         <div class="seg">${LANGS.map((l) => `<button data-l="${l.id}" class="${getLang() === l.id ? 'on' : ''}">${l.id.toUpperCase()}</button>`).join('')}</div></div>`);
       langRow.querySelectorAll('button').forEach((b) =>

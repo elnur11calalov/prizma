@@ -10,6 +10,9 @@ import { cloud } from './services/cloud-sync.js';
 import { achievements } from './services/achievements.js';
 import { rewards } from './services/rewards.js';
 import { createAdMobAdapter } from './services/ads.js';
+import { analytics } from './services/analytics.js';
+import { storage } from './storage.js';
+import { parseChallenge, stripChallengeParams, saveChallenge } from './share.js';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -89,7 +92,8 @@ applyMotion(S.reducedMotion);
 audio.setPack(progress.sound);
 game.effect = progress.effect;
 game.renderer.setBoardSkin(progress.board);
-progress.on((type) => {
+progress.on((type, data) => {
+  if (type === 'levelup' && data) analytics.track('level_up', { level: data.level });
   if (type === 'theme') applyTheme(progress.theme);
   if (type === 'sound') audio.setPack(progress.sound);
   if (type === 'effect') game.effect = progress.effect;
@@ -242,8 +246,10 @@ const handlers = {
       if (value) haptics.medium();
     }
     if (key === 'reducedMotion') applyMotion(value);
+    if (key === 'analytics') analytics.setEnabled(value);
     if (key === 'lang') {
       setLang(value);
+      analytics.setLang(value);
       ui.refreshTexts();
       game.renderer.cache.clear();
     }
@@ -391,7 +397,27 @@ async function boot() {
   } catch {
     /* sandbox */
   }
-  // Gündəlik hədiyyə avtomatik açılır
-  if (progress.dailyStatus().available && progress.stats.games > 0) setTimeout(() => ui.openDaily(true), 700);
+  // Dostdan gələn çağırış linki: ?d=GÜN&s=XAL&n=AD (gündəlik) və ya ?r=XAL&n=AD (rekord)
+  let ch = null;
+  try {
+    ch = parseChallenge(location.search);
+  } catch {
+    /* sandbox */
+  }
+  if (ch) {
+    stripChallengeParams();
+    saveChallenge(storage, ch);
+    analytics.track('challenge_open', { kind: ch.kind });
+    setTimeout(() => ui.openChallenge(ch), 900);
+  }
+  // Gündəlik hədiyyə avtomatik açılır (çağırış linki ilə gələndə — sonrakı açılışda)
+  else if (progress.dailyStatus().available && progress.stats.games > 0) setTimeout(() => ui.openDaily(true), 700);
+  // Anonim statistika — açılışdan sonra, oyunun ilk kadrlarına mane olmadan
+  analytics.start();
+  // Pul vahidi: kristal xərcləri və qazancları (iqtisadiyyatın balansı üçün)
+  rewards.onReward((e) => {
+    if (e.type === 'spend') analytics.track('spend_virtual_currency', { virtual_currency_name: 'gems', value: e.amount, item_name: e.source });
+    else if (e.type === 'grant' && e.reward && e.reward.coins > 0) analytics.track('earn_virtual_currency', { virtual_currency_name: 'gems', value: e.reward.coins, source: e.source });
+  });
 }
 boot();

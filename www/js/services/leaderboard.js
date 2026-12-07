@@ -14,6 +14,7 @@ import { auth } from './auth.js';
 import { progress } from '../progress.js';
 import { storage } from '../storage.js';
 import { monthBoard, dayBoard, boardWritable, buildEntry, entryPlausible, makeFriendCode, normalizeCode, CODE_RE, MAX_FRIENDS, safePhoto, sortRows, chunk } from '../social.js';
+import { standingFrom } from '../share.js';
 
 const CACHE_KEY = 'prizma.lb.cache';
 const BEST_KEY = 'prizma.lb.best';
@@ -94,6 +95,24 @@ class Leaderboard {
       if (c) return { ...c, offline: true };
       throw new SocialError(errKind(e), e);
     }
+  }
+
+  // Gündəlik çağırışda bu gün neçənci yerdəsən (qonaq da görür — liderbordu hamı oxuya bilər).
+  // 2 sayma sorğusu (getCount — 1000 qeydə 1 oxuma) + daxil olubsa öz qeydin.
+  async dailyStanding(key, score) {
+    const { fb, db } = await loadFirebase();
+    const col = fb.collection(db, 'leaderboards', dayBoard(key), 'entries');
+    let inBoard = false;
+    if (this.uid) {
+      try {
+        const md = await fb.getDoc(fb.doc(col, this.uid));
+        inBoard = md.exists();
+      } catch {
+        /* özümüz cədvəldə yoxuq kimi sayırıq */
+      }
+    }
+    const [all, above] = await Promise.all([fb.getCount(col), fb.getCount(fb.query(col, fb.where('score', '>', score)))]);
+    return standingFrom(all.data().count, above.data().count, inBoard);
   }
 
   // ─── Yaz ───

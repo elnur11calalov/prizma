@@ -34,6 +34,8 @@ const ASSETS = [
   'js/names.js',
   'js/auth-errors.js',
   'js/social.js',
+  'js/share.js',
+  'js/services/analytics.js',
   'js/ui-social.js',
   'js/services/leaderboard.js',
   'js/achievements.js',

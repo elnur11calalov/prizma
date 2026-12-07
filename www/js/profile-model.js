@@ -49,7 +49,8 @@ function dayDiff(a, b) {
 }
 
 export function defaultSettings() {
-  return { sfx: true, music: true, vibration: true, lang: null, reducedMotion: false };
+  // analytics: anonim istifadə statistikası (Ayarlarda söndürülür)
+  return { sfx: true, music: true, vibration: true, lang: null, reducedMotion: false, analytics: true };
 }
 
 export function freshState(settings = defaultSettings(), now = Date.now()) {

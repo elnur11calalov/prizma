@@ -5368,3 +5368,180 @@ svg {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* ───────── Paylaşım və müqayisə (gündəlik çağırış) ───────── */
+/* "Bu gün neçənci yerdəsən" — toxunanda liderbord */
+.go-standing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  width: 100%;
+  max-width: 320px;
+  box-sizing: border-box;
+  margin: 10px auto 0;
+  padding: 8px 12px;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+}
+.go-standing:not(.ready) span {
+  opacity: 0.7;
+}
+.go-standing > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--gold1);
+}
+.go-standing em {
+  font-style: normal;
+  font-weight: 800;
+  font-size: 13px;
+  color: #8dffbf;
+}
+.go-standing .chev {
+  font-style: normal;
+  opacity: 0.6;
+}
+.go-standing:active {
+  transform: translateY(1px);
+}
+/* klassik rekord: kiçik "paylaş" düyməsi */
+.go-sharepill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  color: #2a1556;
+  background: linear-gradient(180deg, #ffe08a, #ffc23d);
+  border: 0;
+  box-shadow: 0 3px 0 #c98a12;
+  cursor: pointer;
+}
+.go-sharepill svg {
+  width: 16px;
+  height: 16px;
+}
+.go-sharepill:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #c98a12;
+}
+/* çağırışla müqayisə: qalib/uduzdu */
+.go-chip.vs {
+  margin: 10px auto 0;
+}
+.go-chip.vs > svg {
+  color: #ff9aa6;
+}
+.go-chip.vs.win {
+  border-color: rgba(120, 255, 180, 0.45);
+}
+.go-chip.vs.win > svg,
+.go-chip.vs.win b {
+  color: #8dffbf;
+}
+.go-chip.vs.lose b {
+  color: #ffb3bd;
+}
+/* paylaşım hazırlanır (şəkil çəkilir) */
+.btn.busy,
+.go-sharepill.busy {
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+/* Dostdan gələn çağırış pəncərəsi */
+.chal {
+  text-align: center;
+}
+.chal-ic {
+  width: 64px;
+  height: 64px;
+  margin: -4px auto 10px;
+  padding: 15px;
+  box-sizing: border-box;
+  border-radius: 22px;
+  color: #fff;
+  background: linear-gradient(180deg, #ff8aa0, #ff3d6e);
+  box-shadow: 0 6px 0 #b8204a, 0 10px 26px rgba(255, 60, 110, 0.4);
+}
+.chal-ic svg {
+  width: 100%;
+  height: 100%;
+}
+.chal-score {
+  font-size: 46px;
+  font-weight: 1000;
+  line-height: 1.05;
+  color: var(--gold1);
+}
+.chal-txt {
+  margin: 8px 0 4px;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.chal-sub {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  opacity: 0.78;
+}
+.chal-vs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.chal-vs > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 6px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.07);
+  min-width: 0;
+}
+.chal-vs > div.me {
+  background: rgba(255, 211, 107, 0.14);
+}
+.chal-vs small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 800;
+  opacity: 0.8;
+}
+.chal-vs b {
+  font-size: 26px;
+  font-weight: 1000;
+}
+.chal-vs > i {
+  font-style: normal;
+  font-weight: 1000;
+  color: #ff9aa6;
+}
+
+/* Ayarlar: açarın altında qısa izah */
+.set-hint {
+  margin: -4px 4px 6px 48px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: left;
+  opacity: 0.6;
+}

@@ -13,6 +13,8 @@ import { rewards } from './services/rewards.js';
 import { leaderboard } from './services/leaderboard.js';
 import { burst } from './effects.js';
 import { installAdventure, ADV_SAVE_KEY } from './game-adv.js';
+import { analytics } from './services/analytics.js';
+import { boardSnap, DAILY_SHOT_KEY } from './share.js';
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const DAILY_SAVE_KEY = 'prizma.save.daily.v1';
@@ -294,6 +296,7 @@ export class Game {
     this.ui.updateBest(progress.best);
     this.save();
     this.kick();
+    analytics.track('game_start', { mode, level: mode === 'adv' ? levelN : undefined });
     return true;
   }
 
@@ -720,6 +723,7 @@ export class Game {
     if (this.tutorial) {
       this.tutorial = false;
       progress.setTutorialDone();
+      analytics.track('tutorial_complete');
       this.ui.tutorial(false);
     }
 
@@ -878,6 +882,7 @@ export class Game {
     this._stuckT = setTimeout(() => {
       if (id !== this.gameId || !this.stuck || this.state !== 'play') return;
       this.stuckShown = true;
+      analytics.track('rescue_shown', { mode: this.mode, score: this.score });
       audio.invalid();
       haptics.light();
       this.ui.updateStuck && this.ui.updateStuck();
@@ -973,6 +978,9 @@ export class Game {
     rewards.gameOver(earned);
     this._recordGame();
     this.clearSave();
+    analytics.track('game_end', { mode: this.mode, score: this.score, moves: this.moves, lines: this.linesGame, secs: Math.round(this.playTime || 0), revived: this.revived });
+    // gündəlik: son lövhə — "bu gün artıq oynadın" pəncərəsindən kartla paylaşmaq üçün
+    if (this.isDaily) storage.set(DAILY_SHOT_KEY, { key: this.dailyKey, score: this.score, board: boardSnap(this.board) });
     if (isRecord) {
       audio.record();
       this._confetti(120);
@@ -991,12 +999,15 @@ export class Game {
       toRecord: !isRecord ? best - this.score : 0,
       // dünənki (gecəyarısını keçmiş) oyun bitdi — bugünkü çağırış artıq açıqdır
       dailyTodayOpen: this.isDaily && this.dailyKey !== dailyKey() && !progress.dailyAttempted(dailyKey()),
+      dailyKey: this.isDaily ? this.dailyKey : null,
+      board: boardSnap(this.board),
     });
   }
 
   revive() {
     if (this.revived) return;
     this.revived = true;
+    analytics.track('revive', { mode: this.mode, score: this.score });
     this.finished = false;
     this.overStart = 0;
     this.state = 'play';
@@ -1062,6 +1073,7 @@ export class Game {
   abandon() {
     // Oyunu yarımçıq bitir (yeni oyun / yenidən başla) — statistikaya düşsün
     if (this.score > 0 && !this.finished) {
+      analytics.track('game_abandon', { mode: this.mode, score: this.score, moves: this.moves });
       if (this.isDaily) progress.setDailyBest(this.dailyKey, this.score);
       else progress.setBest(this.score);
       if (!this.gameCounted) {
