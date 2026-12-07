@@ -8,7 +8,7 @@ Oyunun təsviri və quruluşu: `README.md`. Sinxron qaydaları: `docs/SYNC.md`.
 - Hər sessiya öz budağına (`ccr-...`, `claude/...`) push edə bilər — bu normaldır.
 - `.github/workflows/sync-main.yml` hər push-dan sonra **unit testləri işlədir və budağı avtomatik `main`-ə
   birləşdirir**, repozitoriyanın əsas budağını da `main`-ə çatdırır və veb versiyanı
-  (https://elnur11calalov.github.io/Block-Blast-Claude/) yenidən yerləşdirir. Əllə `main`-ə birləşdirmək lazım deyil.
+  (https://elnur11calalov.github.io/prizma/) yenidən yerləşdirir. Əllə `main`-ə birləşdirmək lazım deyil.
 - **Sessiyanın əvvəlində** işə başlamazdan qabaq ən yeni kodu götür:
   `git fetch origin main && git merge --no-edit origin/main`
   (başqa sessiyaların işi itməsin və avtomatik birləşdirmədə toqquşma olmasın).

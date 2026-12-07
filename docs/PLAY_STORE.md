@@ -20,14 +20,18 @@ hesab sahibi özü edir.
 | Reklam yerləri | oyun sonu (davam et, x2 kristal), gündəlik hədiyyə x2, Səyahət (+5 gediş), pulsuz gücləndirici | ✅ |
 | Tam ekran reklam | yalnız oyunlar arası; ilk 5 oyunda yox; hər 3 oyundan biri; ən azı 3 dəq ara | ✅ |
 | Ayarlar → "Məxfilik seçimləri" (Avropa üçün) və "Məxfilik siyasəti" keçidi | `ui.js` | ✅ |
-| Məxfilik siyasəti (4 dil) | https://elnur11calalov.github.io/Block-Blast-Claude/privacy.html | ✅ |
-| Hesabın silinməsi səhifəsi (4 dil) | https://elnur11calalov.github.io/Block-Blast-Claude/delete-account.html | ✅ |
+| Məxfilik siyasəti (4 dil) | https://elnur11calalov.github.io/prizma/privacy.html | ✅ |
+| Hesabın silinməsi səhifəsi (4 dil) | https://elnur11calalov.github.io/prizma/delete-account.html | ✅ |
 | İmzalı **AAB** (Play üçün) | GitHub → Actions → Android APK → artefakt `prizma-aab-play` | ✅ (imza açarı secret-i olanda) |
 | Avtomatik versiya | `versionName` = `config.js` VERSION, `versionCode` = 100 + yığma nömrəsi | ✅ |
 
 Vebdə reklam yoxdur (AdMob yalnız mobil tətbiqdə işləyir) — veb versiya reklamsız qalır.
 
 Səhifələri dəyişmək: `tools/gen-legal.py` faylındakı mətni dəyiş → `python3 tools/gen-legal.py www`.
+
+> Repozitoriya 2026-12-07-də `Block-Blast-Claude` → `prizma` adlandırıldı (başqa oyunun adı URL-də
+> olmasın). Köhnə `…/Block-Blast-Claude/` ünvanı artıq açılmır: Play Console-a, AdMob-a və ya başqa
+> yerə köhnə ünvan yazılıbsa, yenisi (`…/prizma/…`) ilə əvəz et.
 
 ---
 
@@ -66,8 +70,8 @@ Səhifələri dəyişmək: `tools/gen-legal.py` faylındakı mətni dəyiş → 
   xüsusi reklam məhdudiyyətləri tətbiq olunur — tövsiyə olunmur.
 - **Content rating (IARC):** zorakılıq yox, qumar yox (oyun valyutası real pula satılmır),
   istifadəçilər arası ünsiyyət yox (yalnız ad liderbordda görünür) → adətən "Everyone / 3+".
-- **Account deletion:** URL — `https://elnur11calalov.github.io/Block-Blast-Claude/delete-account.html`
-- **Privacy policy:** URL — `https://elnur11calalov.github.io/Block-Blast-Claude/privacy.html`
+- **Account deletion:** URL — `https://elnur11calalov.github.io/prizma/delete-account.html`
+- **Privacy policy:** URL — `https://elnur11calalov.github.io/prizma/privacy.html`
 
 ### Mağaza materialları
 
