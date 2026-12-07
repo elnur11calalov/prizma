@@ -56,6 +56,7 @@ export class UI {
       $('.lbl', b).textContent = t(b.dataset.b);
     });
     tap($('#btnPause'), () => this.openPause());
+    tap($('#stuckPanel .st-end'), () => this.game && this.game.endStuck());
     $('#coinBox').addEventListener('click', () => {
       audio.click();
       this.openShop();
@@ -90,6 +91,24 @@ export class UI {
       $('.lbl', b).textContent = t(b.dataset.b);
     });
     $('#bombHint').textContent = t('bombHint');
+    this._stuckTexts();
+  }
+
+  _stuckTexts() {
+    const p = $('#stuckPanel');
+    $('b', p).textContent = t('gameOver');
+    $('span', p).textContent = t('stuckText');
+    $('.st-end', p).textContent = t('stuckEnd');
+  }
+
+  // "Yer qalmadı" paneli: oyunçunun gücləndiricisi var — istifadə et və ya oyunu bitir
+  updateStuck() {
+    const g = this.game;
+    const on = !!(g && g.stuck && g.state === 'play' && !g.bombMode);
+    const p = $('#stuckPanel');
+    if (on && !p.classList.contains('show')) this._stuckTexts();
+    p.classList.toggle('show', on);
+    this.updateBoosters();
   }
 
   // ─── HUD ───
@@ -132,6 +151,9 @@ export class UI {
   }
 
   updateBoosters() {
+    const g = this.game;
+    // İlişmə vəziyyətində kömək edə bilən gücləndiricilər parıldayır
+    const stuck = !!(g && g.stuck && g.state === 'play' && !g.bombMode);
     document.querySelectorAll('#boosters .booster').forEach((b) => {
       const id = b.dataset.b;
       const n = progress.booster(id);
@@ -139,10 +161,11 @@ export class UI {
       badge.textContent = n > 0 ? n : '+';
       badge.classList.toggle('buy', n <= 0);
       let disabled = false;
-      if (this.game && id === 'undo') disabled = !this.game.canUndo();
-      if (this.game && this.game.isDaily) disabled = true;
+      if (g && id === 'undo') disabled = !g.canUndo();
+      if (g && g.isDaily) disabled = true;
       b.classList.toggle('disabled', disabled);
-      b.classList.toggle('active', id === 'bomb' && this.game && this.game.bombMode);
+      b.classList.toggle('active', id === 'bomb' && g && g.bombMode);
+      b.classList.toggle('hint', stuck && !disabled && n > 0);
     });
   }
 
@@ -177,7 +200,8 @@ export class UI {
     const b = $('#bombHint');
     b.textContent = t('bombHint');
     b.classList.toggle('show', show);
-    this.updateBoosters();
+    // bomba seçiləndə "Yer qalmadı" paneli gizlənir, ləğv olunanda geri gəlir
+    this.updateStuck();
   }
 
   // ─── Gücləndiricilər ───
@@ -740,7 +764,9 @@ export class UI {
     if (daily) {
       // Gündəlik çağırış təkrarlanmır: liderborda bax və ya klassik oyna
       buttons.push({ label: t('leaderboard'), cls: 'primary big', icon: 'trophy', onClick: () => (this.openLeaderboard('day'), false) });
-      buttons.push({ label: t('playClassic'), cls: 'secondary', icon: 'play', onClick: () => (this.betweenGames(() => this.handlers.playAgain()), true) });
+      // yarımçıq klassik oyun varsa — "Klassik oyunu davam et" (silinmir)
+      const resumeClassic = this.game && this.game.hasSave('classic');
+      buttons.push({ label: t(resumeClassic ? 'continueClassic' : 'playClassic'), cls: 'secondary', icon: 'play', onClick: () => (this.betweenGames(() => this.handlers.playAgain()), true) });
     } else buttons.push({ label: t('playAgain'), cls: 'primary big', icon: 'restart', onClick: () => (this.betweenGames(() => this.handlers.playAgain()), true) });
     buttons.push({ label: t('home'), cls: 'ghost', icon: 'home', onClick: () => (this.betweenGames(() => this.handlers.home()), true) });
     const wrap = this.modal({ title: t('gameOver'), body, buttons, cls: 'gameover' + (isRecord ? ' record' : ''), dismissable: false });

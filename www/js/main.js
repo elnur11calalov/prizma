@@ -188,9 +188,12 @@ const handlers = {
     ui.updateAdvHud();
     ui.showScreen('journey');
   },
-  // Oyun sonundan "Yenidən oyna" — klassik rejimdə (gündəlik çağırış təkrarlanmır)
+  // Oyun sonundan "Yenidən oyna" / "Klassik oyna" — klassik rejimdə (gündəlik çağırış təkrarlanmır).
+  // Gündəlik çağırışdan sonra yaddaşda yarımçıq klassik oyun varsa, o davam etdirilir —
+  // yeni oyun onun üstünə yazılıb silinməsin.
   playAgain() {
-    game.newGame('classic');
+    if (game.mode !== 'classic' && game.hasSave('classic')) game.resumeSaved('classic');
+    else game.newGame('classic');
     enterGame();
   },
   restart() {

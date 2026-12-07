@@ -295,6 +295,10 @@ const methods = {
     this.movesLeft = s.movesLeft;
   },
 
+  _advGoalsDone() {
+    return !!this.level && goalsDone(this.level, this.advC);
+  },
+
   // Gücləndiricidən sonra (gediş sayılmır): hədəflər tamamlandımı?
   _advAfterBooster() {
     this.advC.score = this.score;

@@ -378,7 +378,7 @@ export class Game {
       setTimeout(() => this.ui.showAdvFail({ reason: advFailed, level: this.level }), 400);
       return;
     }
-    if (!this._anyFits()) this._triggerGameOver(300);
+    if (!this._anyFits()) this._noMoves(300);
   }
 
   save() {
@@ -428,6 +428,9 @@ export class Game {
     this.preview = null;
     this.bombMode = false;
     this.bombTarget = null;
+    this.stuck = false;
+    clearTimeout(this._stuckT);
+    this.ui.updateStuck && this.ui.updateStuck();
   }
 
   _refill(initial = false, easy = false) {
@@ -770,6 +773,8 @@ export class Game {
       progress.stat('bestCombo', this.combo, 'max');
       progress.missionEvent('lines', res.lines);
       progress.missionEvent('combo', this.combo, 'max');
+      progress.missionEvent('linesGame', this.linesGame, 'max');
+      if (res.lines >= 2) progress.missionEvent('double', 1);
       if (res.lines >= 3) progress.missionEvent('multi', 1);
     } else {
       this.since++;
@@ -812,12 +817,67 @@ export class Game {
     this.save();
     this.ui.updateBoosters();
 
-    if (!this._anyFits()) this._triggerGameOver(res.lines ? 900 : 450);
+    if (!this._anyFits()) this._noMoves(res.lines ? 900 : 450);
     this.kick();
+  }
+
+  // ─── Yer qalmadı: əvvəlcə gücləndiricilər ───
+  // Oyunçunun işə yarayan gücləndiricisi varsa oyun dərhal bitmir: "Yer qalmadı" paneli çıxır,
+  // Geri al / Bomba / Yenilə ilə davam etmək və ya "Oyunu bitir" seçmək olar.
+  // Gündəlik çağırışda gücləndirici yoxdur — orada oyun əvvəlki kimi bitir.
+  canRescueWithBooster() {
+    if (this.isDaily) return false;
+    return progress.booster('bomb') > 0 || progress.booster('refresh') > 0 || (progress.booster('undo') > 0 && !!this.undoSnap);
+  }
+
+  _noMoves(delay) {
+    if (!this.canRescueWithBooster()) {
+      this._triggerGameOver(delay);
+      return;
+    }
+    this.stuck = true;
+    this.drag = null;
+    this.preview = null;
+    const id = this.gameId;
+    clearTimeout(this._stuckT);
+    // Panel təmizlənmə animasiyası bitəndən sonra çıxır; düymələr isə dərhal işləyir
+    this._stuckT = setTimeout(() => {
+      if (id !== this.gameId || !this.stuck || this.state !== 'play') return;
+      audio.invalid();
+      haptics.light();
+      this.ui.updateStuck && this.ui.updateStuck();
+    }, delay);
+    this.ui.updateBoosters();
+  }
+
+  // Gücləndiricidən sonra: yer açıldımı? Açılmayıbsa və gücləndirici qalmayıbsa — oyun bitir
+  _recheckStuck() {
+    if (!this.stuck || this.state !== 'play') return;
+    this._updateFits();
+    // Səyahət: bomba son hədəfi tamamladısa — qələbə gəlir, uduzma yox
+    if (this._anyFits() || (this.mode === 'adv' && this._advGoalsDone())) {
+      this.stuck = false;
+      clearTimeout(this._stuckT);
+    } else if (!this.canRescueWithBooster()) {
+      this.stuck = false;
+      this._triggerGameOver(400);
+    }
+    this.ui.updateStuck && this.ui.updateStuck();
+  }
+
+  // Oyunçu paneldə "Oyunu bitir" seçdi
+  endStuck() {
+    if (!this.stuck || this.state !== 'play') return;
+    this.stuck = false;
+    clearTimeout(this._stuckT);
+    this._triggerGameOver(0);
+    this.ui.updateStuck && this.ui.updateStuck();
   }
 
   // ─── Oyun sonu ───
   _triggerGameOver(delay) {
+    this.stuck = false;
+    clearTimeout(this._stuckT);
     if (this.mode === 'adv') {
       // Səyahət: yer qalmadı — xilasetmə təklifi
       this.state = 'ending';
@@ -849,6 +909,7 @@ export class Game {
   _cancelTimers() {
     clearTimeout(this._overT);
     clearTimeout(this._finishT);
+    clearTimeout(this._stuckT);
     this.gameId = (this.gameId || 0) + 1;
   }
 
@@ -951,6 +1012,8 @@ export class Game {
     this.preview = null;
     this.cancelBomb(true);
     this.ui.tutorial(false);
+    // "Yer qalmadı" paneli menyuda görünməsin (oyun açılanda yenidən yoxlanılır)
+    this.ui.updateStuck && this.ui.updateStuck();
   }
 
   // Oyunun nəticəsi: son oyunlar siyahısı + liderbord (giriş edilibsə, fonda)
@@ -1012,6 +1075,7 @@ export class Game {
     audio.undo();
     haptics.medium();
     this.save();
+    this._recheckStuck();
     this.kick();
     return true;
   }
@@ -1023,6 +1087,7 @@ export class Game {
     this.undoSnap = null;
     this._refill(false, this.board.filledCount() > 34);
     this.save();
+    this._recheckStuck();
     return true;
   }
 
@@ -1041,6 +1106,8 @@ export class Game {
     this.bombTarget = null;
     this.ui.bombHint(false);
     if (!silent) this.ui.bombCancelled && this.ui.bombCancelled();
+    // ilişmə vəziyyətində bomba ləğv olunubsa — panel geri qayıdır
+    this.ui.updateStuck && this.ui.updateStuck();
     this.kick();
   }
 
@@ -1087,6 +1154,7 @@ export class Game {
     this._updateFits();
     this.ui.updateBoosters();
     this.save();
+    this._recheckStuck();
     this.kick();
   }
 }
