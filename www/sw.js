@@ -37,6 +37,8 @@ const ASSETS = [
   'js/share.js',
   'js/services/analytics.js',
   'js/services/reminders.js',
+  'js/services/invites.js',
+  'js/invite.js',
   'js/ui-social.js',
   'js/services/leaderboard.js',
   'js/achievements.js',

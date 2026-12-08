@@ -161,6 +161,7 @@ const methods = {
         <button class="pf-link" data-act="ach">${ICON.trophy}<span>${t('achievements')}</span>${achReady ? `<em class="dot">${achReady}</em>` : ''}</button>
         <button class="pf-link" data-act="settings">${ICON.settings}<span>${t('settings')}</span></button>
       </div>
+      ${this._inviteBanner()}
       ${guest ? '' : `<div class="pf-danger"><button class="pf-small danger" data-act="delete">${ICON.trash}<span>${t('deleteAccount')}</span></button></div>`}
     `;
     // Eyni məzmunu yenidən qurma (şəkil yenidən yüklənməsin, ekran titrəməsin)
@@ -187,6 +188,7 @@ const methods = {
         else if (a === 'stats') this.openStats();
         else if (a === 'settings') this.openSettings();
         else if (a === 'ach') this.openAchievements();
+        else if (a === 'invite') this.openInvite();
       })
     );
     const line = $('.sync-line', body);

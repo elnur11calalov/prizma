@@ -449,6 +449,85 @@ async function scenarioLeaderboard(b) {
   await B.context().close();
 }
 
+async function scenarioInvite(b) {
+  log('\n── Dostunu dəvət et: link → 3 oyun → hədiyyə → giriş → dəvət edənə mükafat, dostluq ──');
+  const mk = (sub, name) => JSON.stringify({ sub, email: sub + '@example.com', email_verified: true, name });
+  const plugin = (sub, name) => `signInWithGoogle: async () => ({ credential: { idToken: ${JSON.stringify(mk(sub, name))} } })`;
+  const signIn = (p) => p.evaluate(async () => { window.__prizma.progress.setMeta('promptShown', true); const m = await import('./js/services/cloud-sync.js'); return m.cloud.signIn(); });
+  const claim = (p) => p.evaluate(async () => (await import('./js/services/invites.js')).invites.claim(true));
+  const closeAll = (p) => p.evaluate(() => { while (window.__prizma.ui.hasModal()) window.__prizma.ui.closeModal(); });
+  const friendNames = (p) => p.evaluate(async () => (await (await import('./js/services/leaderboard.js')).leaderboard.friendsBoard()).rows.map((r) => r.name));
+
+  // A: dəvət edən
+  const A = await deviceWithPlugin(b, 'IA', plugin('u-iv-a', 'Aysel Q'));
+  await signIn(A);
+  check(await waitSynced(A), 'A: daxil oldu');
+  const code = await A.evaluate(async () => (await import('./js/services/leaderboard.js')).leaderboard.myCode());
+  const url = await A.evaluate(async (c) => (await import('./js/invite.js')).inviteUrl(c, window.__prizma.progress.name), code);
+  check(url.includes('friend=' + code) && url.includes('n=Aysel'), `A: dəvət linki (${url})`);
+  await A.evaluate(() => window.__prizma.ui.openInvite());
+  await A.waitForTimeout(1500);
+  const aModal = await A.evaluate(() => ({ code: (document.querySelector('.iv-modal .fr-code-val') || {}).textContent, count: (document.querySelector('.iv-count span') || {}).textContent }));
+  check(aModal.code === code && /0\/20/.test(aModal.count || ''), `A: dəvət pəncərəsi — kod və say (${JSON.stringify(aModal)})`);
+  await closeAll(A);
+  const coinsA0 = (await state(A)).coins;
+
+  // C: yeni oyunçu linklə gəlir (qonaq)
+  const C = await deviceWithPlugin(b, 'IC', plugin('u-iv-c', 'Cavid M'));
+  await C.goto(`${APP_URL}&friend=${code}&n=Aysel`);
+  await C.waitForTimeout(1800);
+  const cWelcome = await C.evaluate(() => ({ text: (document.querySelector('.iv-modal .iv-welcome') || {}).textContent || '', search: location.search }));
+  check(cWelcome.text.includes('Aysel') && cWelcome.search === '?emu=1', `C: dəvət pəncərəsi açıldı, link parametrləri silindi (${JSON.stringify(cWelcome)})`);
+  await closeAll(C);
+  await C.evaluate(() => window.__prizma.progress.setMeta('promptShown', true));
+  const coinsC0 = (await state(C)).coins;
+  await C.evaluate(() => { for (let i = 0; i < 3; i++) window.__prizma.progress.stat('games', 1); });
+  await C.waitForTimeout(400);
+  const cGift = await C.evaluate(async () => ({ local: (await import('./js/services/invites.js')).invites.local, taken: window.__prizma.progress.inviteGiftTaken, coins: window.__prizma.progress.coins }));
+  check(cGift.coins === coinsC0 + 100 && cGift.taken && cGift.local.gifted && !cGift.local.sent, `C: 3 oyundan sonra +100 hədiyyə, qonaq olduğu üçün hələ göndərilməyib (${JSON.stringify(cGift)})`);
+  check((await claim(A)) === null, 'A: C hələ daxil olmayıb — mükafat yoxdur');
+
+  // C daxil olur → dəvət qeydi yazılır, Aysel C-nin dostlar siyahısına düşür
+  await signIn(C);
+  await C.waitForTimeout(4500);
+  const cAfter = await C.evaluate(async () => ({ sent: (await import('./js/services/invites.js')).invites.local.sent, toasts: [...document.querySelectorAll('.toast')].map((x) => x.textContent).join(' | ') }));
+  check(cAfter.sent, `C: daxil olandan sonra dəvət təsdiqləndi (${cAfter.toasts})`);
+  check((await friendNames(C)).includes('Aysel'), 'C: Aysel dostlar siyahısındadır');
+  const rewrite = await C.evaluate(async () => {
+    const { loadFirebase } = await import('./js/services/firebase.js');
+    const { fb, db } = await loadFirebase();
+    try {
+      await fb.setDoc(fb.doc(db, 'referrals', window.__prizma.progress.owner), { by: 'someone', code: 'ABCDEFG', at: fb.serverTimestamp() });
+      return 'ok';
+    } catch (e) {
+      return e.code;
+    }
+  });
+  check(rewrite !== 'ok', `C: dəvət qeydi sonradan dəyişdirilə bilmir (${rewrite})`);
+
+  // A: Dostlar sekməsi → mükafat pəncərəsi, +150, Cavid dostlar siyahısında
+  await A.evaluate(() => window.__prizma.ui.openLeaderboard('friends'));
+  await A.waitForTimeout(3500);
+  const aRw = await A.evaluate(() => ({ text: [...document.querySelectorAll('.iv-modal .iv-welcome')].map((n) => n.textContent).join(' | '), coins: window.__prizma.progress.coins, n: window.__prizma.progress.invitedCount() }));
+  check(aRw.text.includes('Cavid') && aRw.coins === coinsA0 + 150 && aRw.n === 1, `A: dəvət mükafatı +150 (${JSON.stringify(aRw)})`);
+  check((await friendNames(A)).includes('Cavid'), 'A: Cavid dostlar siyahısına əlavə olundu');
+  check((await claim(A)) === null && (await state(A)).coins === coinsA0 + 150, 'A: mükafat təkrar verilmir');
+  await closeAll(A);
+  check(await waitSynced(A), 'A: mükafat buluda sinxronlaşdı');
+
+  // A-nın ikinci cihazı: eyni dəvət üçün mükafat təkrarlanmır
+  const A2 = await deviceWithPlugin(b, 'IA2', plugin('u-iv-a', 'Aysel Q'));
+  await signIn(A2);
+  await A2.waitForTimeout(2500);
+  const a2 = await claim(A2);
+  const [sA, sA2] = [await state(A), await state(A2)];
+  check(a2 === null && sA2.coins === sA.coins, `A (2-ci cihaz): eyni dəvət üçün təkrar mükafat yoxdur (${sA2.coins} = ${sA.coins})`);
+
+  const errs = [...A.logs, ...C.logs, ...A2.logs].filter((l) => /^(error|pageerror)/.test(l) && !/Failed to load resource|net::/.test(l));
+  check(errs.length === 0, 'konsol xətası yoxdur' + (errs.length ? ': ' + errs.join(' | ') : ''));
+  for (const p of [A, C, A2]) await p.context().close();
+}
+
 await new Promise((r) => server.listen(PORT, r));
 const browser = await chromium.launch();
 try {
@@ -460,6 +539,8 @@ try {
   await scenarioDiagnostics(browser);
   await clearEmulators();
   await scenarioLeaderboard(browser);
+  await clearEmulators();
+  await scenarioInvite(browser);
 } catch (e) {
   fails++;
   console.error(e);

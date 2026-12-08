@@ -1050,6 +1050,7 @@ export class UI {
     const box = $('.go-extra', body);
     if (!box) return;
     const n = el(html);
+    if (n.dataset.act === 'invited') tap(n, () => this.openInvited());
     box.appendChild(n);
     requestAnimationFrame(() => n.classList.add('show'));
   }

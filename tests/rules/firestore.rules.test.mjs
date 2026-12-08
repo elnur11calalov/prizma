@@ -4,7 +4,7 @@ import { test, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { doc, getDoc, getDocs, collection, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp, Timestamp, setLogLevel } from 'firebase/firestore';
+import { doc, getDoc, getDocs, collection, query, where, limit, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp, Timestamp, setLogLevel } from 'firebase/firestore';
 import { parseCloudDoc, aggregate, coinsOf, BASE } from '../../www/js/sync-merge.js';
 import { ProfileModel, freshState } from '../../www/js/profile-model.js';
 
@@ -270,4 +270,63 @@ test('gündəlik liderbord: gündə 1 cəhd — ilk nəticədən sonra xal artı
   await assertSucceeds(setDoc(mref, entry({ score: 3000 })));
   await env.withSecurityRulesDisabled((c) => updateDoc(doc(c.firestore(), `leaderboards/${month()}/entries/alice`), { at: Timestamp.fromMillis(Date.now() - 60000) }));
   await assertSucceeds(setDoc(mref, entry({ score: 9000 })));
+});
+
+// ─── Dəvətlər (referrals) ───
+async function seedCode(code, uid) {
+  await env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), `codes/${code}`), { uid }));
+}
+const refDoc = (by, code = 'ABCDEFG', extra = {}) => ({ by, code, at: serverTimestamp(), ...extra });
+
+test('dəvət: dəvət olunan öz qeydini bir dəfə yaza bilər, sonra dəyişə bilməz', async () => {
+  await seedCode('ABCDEFG', 'alice');
+  await seedCode('QRSTUVW', 'carol');
+  const bob = db('bob');
+  await assertSucceeds(setDoc(doc(bob, 'referrals/bob'), refDoc('alice')));
+  await assertSucceeds(getDoc(doc(bob, 'referrals/bob')));
+  // dəvət edəni sonradan başqası ilə əvəz etmək olmaz
+  await assertFails(setDoc(doc(bob, 'referrals/bob'), refDoc('carol', 'QRSTUVW')));
+  await assertFails(updateDoc(doc(bob, 'referrals/bob'), { by: 'carol' }));
+  // hesab silinəndə öz qeydini silə bilər
+  await assertSucceeds(deleteDoc(doc(bob, 'referrals/bob')));
+});
+
+test('dəvət: saxta qeydlər qəbul olunmur', async () => {
+  await seedCode('ABCDEFG', 'alice');
+  const bob = db('bob');
+  // başqasının adından
+  await assertFails(setDoc(doc(bob, 'referrals/dave'), refDoc('alice')));
+  // kod dəvət edənə məxsus deyil / kod yoxdur / səhv formatdadır
+  await assertFails(setDoc(doc(bob, 'referrals/bob'), refDoc('carol')));
+  await assertFails(setDoc(doc(bob, 'referrals/bob'), refDoc('alice', 'ZZZZZZZ')));
+  await assertFails(setDoc(doc(bob, 'referrals/bob'), refDoc('alice', 'abc')));
+  // özünü dəvət etmək
+  await seedCode('HJKLMNP', 'bob');
+  await assertFails(setDoc(doc(bob, 'referrals/bob'), refDoc('bob', 'HJKLMNP')));
+  // əlavə sahə, saxta vaxt
+  await assertFails(setDoc(doc(bob, 'referrals/bob'), refDoc('alice', 'ABCDEFG', { coins: 9999 })));
+  await assertFails(setDoc(doc(bob, 'referrals/bob'), refDoc('alice', 'ABCDEFG', { at: Timestamp.fromMillis(0) })));
+  // anonim və girişsiz
+  await assertFails(setDoc(doc(db('bob', ANON), 'referrals/bob'), refDoc('alice')));
+  await assertFails(setDoc(doc(db(null), 'referrals/bob'), refDoc('alice')));
+});
+
+test('dəvət: dəvət edən yalnız özünə aid qeydləri görür', async () => {
+  await env.withSecurityRulesDisabled(async (c) => {
+    const f = c.firestore();
+    await setDoc(doc(f, 'referrals/bob'), { by: 'alice', code: 'ABCDEFG', at: Timestamp.now() });
+    await setDoc(doc(f, 'referrals/dave'), { by: 'alice', code: 'ABCDEFG', at: Timestamp.now() });
+    await setDoc(doc(f, 'referrals/erin'), { by: 'carol', code: 'QRSTUVW', at: Timestamp.now() });
+  });
+  const a = db('alice');
+  const mine = await assertSucceeds(getDocs(query(collection(a, 'referrals'), where('by', '==', 'alice'), limit(50))));
+  assert.deepEqual(mine.docs.map((d) => d.id).sort(), ['bob', 'dave']);
+  await assertSucceeds(getDoc(doc(a, 'referrals/bob')));
+  // başqasınınkı və bütün siyahı
+  await assertFails(getDoc(doc(a, 'referrals/erin')));
+  await assertFails(getDocs(collection(a, 'referrals')));
+  await assertFails(getDocs(query(collection(a, 'referrals'), where('by', '==', 'carol'))));
+  await assertFails(getDocs(query(collection(db(null), 'referrals'), where('by', '==', 'alice'))));
+  // dəvət edən qeydi silə bilməz (mükafatı təkrar almaq üçün)
+  await assertFails(deleteDoc(doc(a, 'referrals/bob')));
 });

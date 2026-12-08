@@ -7,7 +7,9 @@ import { haptics } from './haptics.js';
 import { leaderboard, SocialError } from './services/leaderboard.js';
 import { achievements } from './services/achievements.js';
 import { monthBoard, dayBoard, CODE_LEN } from './social.js';
-import { SITE_URL } from './config.js';
+import { INVITE_GAMES, INVITE_GIFT, INVITE_REWARD, INVITE_MAX } from './config.js';
+import { inviteUrl, joinNames } from './invite.js';
+import { invites } from './services/invites.js';
 import { shareContent } from './share.js';
 import { analytics } from './services/analytics.js';
 import { dailyKey } from './generator.js';
@@ -340,6 +342,144 @@ const methods = {
     if (games.length) requestAnimationFrame(() => drawRecentChart($('.rc-chart', body), games, progress.best));
   },
 
+  // ─── Dostunu dəvət et ───
+  // Dəvət banneri (Dostlar sekməsi və profil): toxunanda dəvət pəncərəsi
+  _inviteBanner() {
+    return `<button class="iv-banner" type="button" data-act="invite">${ICON.gift}<span><b>${t('iv_title')}</b><small>${t('iv_sub', { n: INVITE_REWARD, g: INVITE_GIFT })}</small></span><em>${ICON.gem}+${INVITE_REWARD}</em></button>`;
+  },
+
+  // Dəvət edən: qaydalar, qoşulanların sayı, dəvət linkini paylaş
+  openInvite() {
+    const guest = !leaderboard.canWrite;
+    const count = progress.invitedCount();
+    const body = el(`<div class="iv">
+      <div class="iv-ic">${ICON.gift}</div>
+      <p class="iv-sub">${t('iv_sub', { n: INVITE_REWARD, g: INVITE_GIFT })}</p>
+      <ol class="iv-steps">
+        <li><i>1</i><span>${t('iv_step1')}</span></li>
+        <li><i>2</i><span>${t('iv_step2', { n: INVITE_GAMES, g: INVITE_GIFT })}</span></li>
+        <li><i>3</i><span>${t('iv_step3', { n: INVITE_REWARD })}</span></li>
+      </ol>
+      ${
+        guest
+          ? this._lbGuest(t('iv_guest', { n: INVITE_REWARD }))
+          : `<div class="iv-count"><span>${t('iv_count', { n: count, max: INVITE_MAX })}</span><div class="iv-bar"><b style="width:${Math.round((count / INVITE_MAX) * 100)}%"></b></div></div>
+        ${count >= INVITE_MAX ? `<p class="iv-note">${t('iv_full')}</p>` : ''}
+        <div class="fr-code iv-code"><span>${t('fr_code')}</span><b class="fr-code-val">…</b></div>`
+      }
+    </div>`);
+    const buttons = guest
+      ? [{ label: t('close'), cls: 'ghost' }]
+      : [
+          { label: t('iv_share'), cls: 'primary big', icon: 'share', onClick: (b) => (this.shareInvite(b), false) },
+          { label: t('close'), cls: 'ghost' },
+        ];
+    this.modal({ title: t('iv_title'), body, cls: 'small iv-modal', buttons });
+    const sb = $('[data-act="signin"]', body);
+    if (sb)
+      tap(sb, async (e) => {
+        await this.doSignIn(e.currentTarget);
+        if (!progress.isGuest) this.replaceModals(() => this.openInvite());
+      });
+    if (guest) return;
+    const codeEl = $('.fr-code-val', body);
+    leaderboard
+      .myCode()
+      .then((c) => codeEl.isConnected && (codeEl.textContent = c))
+      .catch(() => codeEl.isConnected && (codeEl.textContent = '—'));
+    // pəncərə açılanda yeni qoşulanları yoxla
+    invites.claim(true).then((r) => r && this.inviteRewarded(r));
+  },
+
+  async shareInvite(btn) {
+    if (btn) btn.disabled = true;
+    try {
+      const code = await leaderboard.myCode();
+      const url = inviteUrl(code, progress.name || '');
+      const method = await shareContent({ text: t('iv_shareText', { g: INVITE_GIFT, url }), title: t('iv_title') });
+      analytics.track('share', { content_type: 'invite', method });
+      if (method === 'copy') this.toast(t('dg_copied'), 'check');
+    } catch (e) {
+      this.toast(e instanceof SocialError && e.kind === 'network' ? t('netError') : t('lb_error'));
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  },
+
+  // Dəvət olunan: kim dəvət edib, hədiyyəyə qədər irəliləyiş, daxil olmaq təklifi
+  openInvited() {
+    const v = invites.local;
+    if (!v) return;
+    const gifted = v.gifted || progress.inviteGiftTaken;
+    const games = Math.min(progress.stats.games, INVITE_GAMES);
+    const askSignIn = !leaderboard.canWrite && !v.sent;
+    const body = el(`<div class="iv">
+      <div class="iv-ic">${ICON.gift}</div>
+      <p class="iv-welcome">${v.name ? t('iv_welcome', { name: `<b>${esc(v.name)}</b>` }) : t('iv_welcomeAnon')}</p>
+      ${
+        gifted
+          ? `<div class="iv-got">${ICON.check}<span>${t('iv_giftTitle')}</span><em>${ICON.gem}+${INVITE_GIFT}</em></div>`
+          : `<div class="iv-goal"><b>${t('iv_goal', { n: INVITE_GAMES, g: INVITE_GIFT })}</b>
+        <div class="iv-bar"><b style="width:${Math.round((games / INVITE_GAMES) * 100)}%"></b></div>
+        <small>${t('iv_progress', { a: games, b: INVITE_GAMES })}</small></div>`
+      }
+      ${askSignIn ? `<p class="iv-note">${t('iv_note', { n: INVITE_REWARD })}</p><button class="btn-google" data-act="signin">${GOOGLE_G}<span>${t('signInGoogle')}</span></button>` : ''}
+    </div>`);
+    // oyun zamanı (və ya oyun sonu pəncərəsindən) açılıbsa — "Oyna" düyməsi yoxdur
+    const playing = this.game && this.game.state !== 'menu';
+    const buttons =
+      gifted || playing
+        ? [{ label: t('close'), cls: 'ghost' }]
+        : [
+            { label: t('iv_play'), cls: 'primary big', icon: 'play', onClick: () => (setTimeout(() => this.handlers.play(), 120), true) },
+            { label: t('later'), cls: 'ghost' },
+          ];
+    const wrap = this.modal({ title: t('iv_gift'), body, cls: 'small iv-modal', buttons });
+    const sb = $('[data-act="signin"]', body);
+    if (sb)
+      tap(sb, async (e) => {
+        await this.doSignIn(e.currentTarget);
+        if (!progress.isGuest) this.closeModal(wrap);
+      });
+  },
+
+  // Oyun sonu: dəvət hədiyyəsi və ya ona qalan oyunlar (oyun sonu pəncərəsinin içində)
+  inviteNotice(r) {
+    if (!r) return;
+    let html, msg;
+    if (r.gift) {
+      audio.reward();
+      haptics.success();
+      msg = `${t('iv_gift')} +${r.gift}`;
+      html = `<div class="go-chip inv" data-act="invited">${ICON.gift}<span class="gc-txt">${t('iv_gift')}${r.needSignIn ? `<small>${t('iv_giftSignin', { n: INVITE_REWARD })}</small>` : ''}</span><em>${ICON.gem}+${fmt(r.gift)}</em></div>`;
+    } else if (r.left) {
+      msg = t('iv_left', { n: r.left });
+      html = `<div class="go-chip inv" data-act="invited">${ICON.gift}<span class="gc-txt">${msg}</span><em>${ICON.gem}+${fmt(INVITE_GIFT)}</em></div>`;
+    } else return;
+    const show = () => this.toast(msg, 'gift');
+    if (!this._goNotice(html, show)) show();
+  },
+
+  // Dəvət edən: dostlar qoşuldu — mükafat artıq verilib, burada göstərilir
+  inviteRewarded(r) {
+    if (!r || !r.n) return;
+    const who = r.names.length === r.n ? joinNames(r.names.map((n) => `<b>${esc(n)}</b>`), t) : '';
+    const text = who ? t('iv_reward', { names: who }) : t('iv_rewardN', { n: r.n });
+    if (this.game && this.game.state === 'play') {
+      this.toast(`${text} +${fmt(r.coins)}`, 'gift');
+      return;
+    }
+    audio.reward();
+    haptics.success();
+    const body = el(`<div class="iv">
+      <div class="iv-ic">${ICON.gift}</div>
+      <p class="iv-welcome">${text}</p>
+      <div class="iv-coins">${ICON.gem}<b>+${fmt(r.coins)}</b></div>
+    </div>`);
+    this.modal({ title: t('iv_rewardTitle'), body, cls: 'small iv-modal', buttons: [{ label: t('claim'), cls: 'primary big', icon: 'gem' }] });
+    if (this._lb && this._lb.tab === 'friends') this._lbLoad();
+  },
+
   // ─── Liderbord ───
   openLeaderboard(tab = 'month', prefillCode = '') {
     const body = el(`<div class="lb">
@@ -372,9 +512,13 @@ const methods = {
     const board = tab === 'day' ? dayBoard(dailyKey()) : tab === 'month' ? monthBoard() : 'all';
     const cached = tab === 'friends' ? leaderboard.cached('friends:' + progress.owner) : leaderboard.cached(board);
     if (tab === 'friends' && !leaderboard.canWrite) {
-      st.content.innerHTML = this._lbGuest(t('fr_signin'));
+      st.content.innerHTML = this._lbGuest(t('fr_signin')) + `<p class="lb-note">${t('iv_guest', { n: INVITE_REWARD })}</p>`;
       this._bindLbGuest(st.content);
       return;
+    }
+    if (tab === 'friends' && !st.claimed) {
+      st.claimed = true;
+      invites.claim(true).then((r) => r && this.inviteRewarded(r));
     }
     st.content.innerHTML = cached ? this._lbHtml(tab, cached, true) : `<div class="lb-loading"><i class="spin"></i></div>`;
     if (cached) this._bindLb(st.content, tab, cached);
@@ -427,6 +571,7 @@ const methods = {
     if (tab !== 'friends' && !leaderboard.canWrite) html += this._lbGuest(t('lb_guestCta'));
     if (tab === 'friends') {
       html += `<div class="fr-card">
+        ${this._inviteBanner()}
         <div class="fr-code"><span>${t('fr_code')}</span><b class="fr-code-val">…</b></div>
         <div class="fr-actions">
           <button class="btn secondary" data-act="copy">${ICON.copy}<span>${t('dg_copy')}</span></button>
@@ -460,18 +605,13 @@ const methods = {
       .catch(() => {
         if (codeEl.isConnected) codeEl.textContent = '—';
       });
-    const shareText = () => t('fr_shareText', { code, url: `${SITE_URL}?friend=${encodeURIComponent(code)}` });
     tap($('[data-act="copy"]', root), async () => {
       if (!code) return;
       await copyText(code);
       this.toast(t('dg_copied'), 'check');
     });
-    tap($('[data-act="share"]', root), async () => {
-      if (!code) return;
-      const method = await shareContent({ text: shareText(), title: t('fr_share') });
-      analytics.track('share', { content_type: 'friend_code', method });
-      if (method === 'copy') this.toast(t('dg_copied'), 'check');
-    });
+    tap($('[data-act="share"]', root), (e) => code && this.shareInvite(e.currentTarget));
+    tap($('[data-act="invite"]', root), () => this.openInvite());
     const input = $('.fr-input', root);
     if (this._lb && this._lb.prefillCode) {
       input.value = this._lb.prefillCode;

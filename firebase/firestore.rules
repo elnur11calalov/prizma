@@ -145,6 +145,27 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time;
     }
 
+    // ── Dəvətlər: dəvət olunan (Google hesabı ilə) kimin linki ilə gəldiyini BİR DƏFƏ yazır ──
+    // referrals/{dəvət olunanın uid}: { by: dəvət edənin uid, code: onun dost kodu, at }
+    // Dəvət edən öz qeydlərini sorğu ilə tapır (by == öz uid) və mükafatı cihazında alır.
+    match /referrals/{uid} {
+      allow create: if isOwner(uid) && realAccount()
+        && request.resource.data.keys().hasOnly(['by', 'code', 'at'])
+        && request.resource.data.code is string
+        && request.resource.data.code.matches('^[A-HJ-NP-Z2-9]{7}$')
+        && request.resource.data.by is string
+        && request.resource.data.by != uid
+        // kod həqiqətən dəvət edənə məxsusdur
+        && get(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.uid == request.resource.data.by
+        && request.resource.data.at == request.time;
+      // Dəyişmir: dəvət edən sonradan başqası ilə əvəz oluna bilməz
+      allow update: if false;
+      allow get: if signedIn() && (request.auth.uid == uid || resource.data.by == request.auth.uid);
+      allow list: if signedIn() && resource.data.by == request.auth.uid;
+      // Hesab silinəndə
+      allow delete: if isOwner(uid);
+    }
+
     // Qalan hər şey qadağandır
     match /{document=**} {
       allow read, write: if false;

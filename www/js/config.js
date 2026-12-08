@@ -4,7 +4,7 @@
 
 export const GRID = 8;
 export const SAVE_KEY = 'prizma.save.v1';
-export const VERSION = '1.9.0';
+export const VERSION = '1.10.0';
 // Məxfilik siyasəti və hesab silmə səhifələri (GitHub Pages; tools/gen-legal.py yaradır)
 export const SITE_URL = 'https://elnur11calalov.github.io/prizma/';
 export const PRIVACY_URL = SITE_URL + 'privacy.html';
@@ -100,6 +100,14 @@ export const REVIVE_PRICE = 150;
 export const FREEZE_MAX = 2; // eyni anda ən çox
 export const FREEZE_PRICE = 200; // kristal
 export const FREEZE_EVERY = 7; // hər 7 günlük seriyada 1 pulsuz qoruyucu
+
+// ─── Dostunu dəvət et ───
+// Dəvət olunan (yeni oyunçu) linklə gəlib INVITE_GAMES oyun oynayanda INVITE_GIFT alır;
+// Google ilə daxil olanda dəvət edən INVITE_REWARD alır (ən çox INVITE_MAX dost üçün)
+export const INVITE_GAMES = 3;
+export const INVITE_GIFT = 100;
+export const INVITE_REWARD = 150;
+export const INVITE_MAX = 20;
 
 // ─── Temalar ───
 // style: gem | bead | neon | candy

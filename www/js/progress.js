@@ -346,6 +346,7 @@ class Progress {
     this.m.stat(k, v, mode);
     this.save();
     this.emit('changed');
+    if (k === 'games') this.emit('games');
   }
   // "Geri al": gedişdən əvvəlki göstəricilər (profile-model.js → moveMark / undoMove)
   moveMark() {
@@ -472,6 +473,27 @@ class Progress {
     this.m.recordGame(g);
     this.save();
     this.emit('changed');
+  }
+
+  // ─── Dəvət ───
+  get inviteGiftTaken() {
+    return this.m.inviteGiftTaken;
+  }
+  takeInviteGift() {
+    const ok = this.m.takeInviteGift();
+    if (ok) this._touch();
+    return ok;
+  }
+  invitedCount() {
+    return this.m.invitedCount();
+  }
+  invited(uid) {
+    return this.m.invited(uid);
+  }
+  addInvited(uid) {
+    const ok = this.m.addInvited(uid);
+    if (ok) this._touch();
+    return ok;
   }
 
   get tutorialDone() {

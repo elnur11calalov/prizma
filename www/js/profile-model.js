@@ -1,6 +1,6 @@
 // Profil modeli (v2): bu cihazın replikası + digər cihazların buluddan gələn replikaları.
 // Saf JS — yaddaş və DOM-dan asılı deyil (progress.js onu localStorage ilə əhatə edir).
-import { THEMES, MISSION_TEMPLATES, DAILY_REWARDS, SOUND_PACKS, WEEKLY_TEMPLATES, WEEKLY_COUNT, WEEKLY_CHEST, BOARDS, EFFECTS, FREEZE_MAX, FREEZE_EVERY } from './config.js';
+import { THEMES, MISSION_TEMPLATES, DAILY_REWARDS, SOUND_PACKS, WEEKLY_TEMPLATES, WEEKLY_COUNT, WEEKLY_CHEST, BOARDS, EFFECTS, FREEZE_MAX, FREEZE_EVERY, INVITE_MAX } from './config.js';
 
 // Bir gedişin dəyişdirdiyi göstəricilər (game.js _place) — "Geri al" onları geri qaytarır
 export const MOVE_STATS = ['blocks', 'moves', 'lines', 'clears', 'perfect'];
@@ -681,6 +681,32 @@ export class ProfileModel {
   claimAch(id) {
     if (!this.achUnlocked(id) || this.achClaimed(id)) return false;
     this.me.ac.push(id);
+    this.changed();
+    return true;
+  }
+
+  // ─── Dəvət ───
+  // Dəvət olunan: hədiyyə hesab üzrə bir dəfə
+  get inviteGiftTaken() {
+    return this.view().ig;
+  }
+  takeInviteGift() {
+    if (this.view().ig) return false;
+    this.me.ig = true;
+    this.changed();
+    return true;
+  }
+  // Dəvət edən: mükafatı alınmış dəvət olunanlar (ən çox INVITE_MAX)
+  invitedCount() {
+    return this.view().ir.size;
+  }
+  invited(uid) {
+    return this.view().ir.has(uid);
+  }
+  addInvited(uid) {
+    const v = this.view();
+    if (v.ir.has(uid) || v.ir.size >= INVITE_MAX) return false;
+    this.me.ir.push(uid);
     this.changed();
     return true;
   }

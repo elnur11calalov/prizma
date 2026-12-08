@@ -45,6 +45,8 @@ Firestore sənədi `users/{uid}`:
 | Gündəlik çağırış: cəhdlər | `da` (UTC tarixləri, ən çox 60) | birləşmə (union) | **hesab üzrə gündə 1 cəhd**: cəhd başlayan an tarix yazılır; `da` və ya `dd`-də varsa — həmin gün yeni cəhd yoxdur (yarımçıq oyun yalnız başladığı cihazda davam edir) |
 | Seriya qoruyucusu | `fr.e` qazanılan, `fr.s` işlədilən | say = Σe − Σs (≥ 0, ən çox 2 — artırarkən yoxlanır) | PN-sayğac, kristallar kimi |
 | Qoruyucunun xilas etdiyi günlər | `fz` (UTC tarixləri, ən çox 60) | birləşmə (union) | gündəlik çağırış seriyası `dd ∪ da` (oynanılan) + `fz` (qorunan) günlərindən hesablanır, ayrıca saxlanmır |
+| Dəvət hədiyyəsi (dəvət olunan) | `ig` | OR (bir dəfə `true` olur) | hədiyyə hesab üzrə bir dəfə verilir |
+| Dəvət mükafatı (dəvət edən) | `ir` (mükafatı alınmış dəvət olunanların uid-ləri, ən çox 20) | birləşmə (union) | eyni dost üçün mükafat başqa cihazda təkrarlanmır; qoşulanlar Firestore-da `referrals/{uid}` sənədlərindən oxunur |
 | Uğurlar: açılanlar / mükafatı alınanlar | `au` / `ac` | birləşmə (union) | açılan uğur göstərici azalsa da qalır; alınan başqa cihazda təkrar alınmır |
 | Son oyunlar (qrafik üçün) | `rg = [{t, s, l, d, m}]` (ən çox 30) | başlama vaxtına (`t`) görə birləşmə, eyni oyunda böyük xal qalır, ən son 30 | obyektlər siyahısı — Firestore iç-içə massiv qəbul etmir |
 | Açılmış temalar | `th` | birləşmə (union) | açılan heç vaxt itmir |

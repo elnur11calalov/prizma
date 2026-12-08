@@ -5,6 +5,7 @@
 //  profiles/{uid}   — açıq profil: ad, avatar, səviyyə, rekord, dost kodu
 //  codes/{CODE}     — dost kodu → uid
 //  friends/{uid}    — izlədiyin dostların siyahısı (yalnız özün görürsən)
+//  referrals/{uid}  — kimin dəvəti ilə gəlmisən (services/invites.js)
 //
 //  Oxumaq: liderbordu hamı (qonaq da) görür. Yazmaq: yalnız Google hesabı.
 //  Yazma fonda gedir; internet yoxdursa növbədə qalır və sonra göndərilir.
@@ -308,6 +309,16 @@ class Leaderboard {
     }
   }
 
+  // Dəvət: qoşulan dostları siyahıya birbaşa əlavə et (kod lazım deyil). Qaytarır: əlavə olunanların sayı
+  async addFriendUids(list) {
+    if (!this.canWrite || !list.length) return 0;
+    const { fb, db, uids } = await this._friendsDoc();
+    const add = list.filter((u, i) => u !== progress.owner && !uids.includes(u) && list.indexOf(u) === i).slice(0, Math.max(0, MAX_FRIENDS - uids.length));
+    if (!add.length) return 0;
+    await fb.setDoc(fb.doc(db, 'friends', progress.owner), { uids: [...uids, ...add], updatedAt: fb.serverTimestamp() });
+    return add.length;
+  }
+
   async removeFriend(fuid) {
     if (!this.canWrite) throw new SocialError('auth');
     try {
@@ -377,6 +388,12 @@ class Leaderboard {
       const batch = fb.writeBatch(db);
       part.forEach((r) => batch.delete(r));
       await batch.commit();
+    }
+    // Dəvət qeydi ayrıca: Firestore qaydaları hələ yenilənməyibsə hesabın silinməsini dayandırmasın
+    try {
+      await fb.deleteDoc(fb.doc(db, 'referrals', uid));
+    } catch {
+      /* qeyd yoxdur və ya icazə yoxdur */
     }
     const best = storage.get(BEST_KEY, {}) || {};
     delete best[uid];

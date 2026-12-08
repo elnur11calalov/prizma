@@ -14,6 +14,9 @@ import { analytics } from './services/analytics.js';
 import { reminders } from './services/reminders.js';
 import { storage } from './storage.js';
 import { parseChallenge, stripChallengeParams, saveChallenge } from './share.js';
+import { parseInvite, stripInviteParams } from './invite.js';
+import { invites } from './services/invites.js';
+import { esc } from './dom.js';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -93,8 +96,16 @@ applyMotion(S.reducedMotion);
 audio.setPack(progress.sound);
 game.effect = progress.effect;
 game.renderer.setBoardSkin(progress.board);
+// Dəvət yoxlaması hesab dəyişəndə bir az gecikmə ilə (dinləyicidən əvvəl elan olunur — modul yüklənərkən də hadisə gələ bilər)
+let inviteT = 0;
 progress.on((type, data) => {
   if (type === 'levelup' && data) analytics.track('level_up', { level: data.level });
+  if (type === 'games') ui.inviteNotice(invites.onGame());
+  if (type === 'account') {
+    invites.reset();
+    clearTimeout(inviteT);
+    inviteT = setTimeout(checkInvites, 1500);
+  }
   if (type === 'theme') applyTheme(progress.theme);
   if (type === 'sound') audio.setPack(progress.sound);
   if (type === 'effect') game.effect = progress.effect;
@@ -273,7 +284,10 @@ const handlers = {
 ui.attach(game, handlers);
 
 // Bulud sinxronu: fon prosesi — oyun heç vaxt onu gözləmir
-cloud.on(() => ui.updateSyncStatus());
+cloud.on((status) => {
+  ui.updateSyncStatus();
+  if (status === 'synced') checkInvites();
+});
 cloud.init({ askConflict: (local, remote) => ui.askConflict(local, remote) });
 
 // Uğurlar: göstəricilər dəyişəndə yoxlanılır, yeni açılanlar bildirilir
@@ -322,6 +336,7 @@ if (Cap && Cap.isNativePlatform && Cap.isNativePlatform()) {
     });
     App.addListener('resume', () => {
       audio.resume();
+      checkInvites();
       // tətbiq fonda gün dəyişibsə: qoruyucu, ana menyu, xatırlatmalar
       checkStreak();
       if (ui.screen === 'home') ui.renderHome();
@@ -399,12 +414,19 @@ async function boot() {
   relayout();
   app.classList.remove('booting');
   setTimeout(() => $('#splash') && $('#splash').remove(), 700);
-  // Dost dəvəti linki (veb): ?friend=KOD → Liderbord → Dostlar, kod hazır yazılmış
+  // Dost dəvəti linki: ?friend=KOD(&n=AD). Yeni oyunçu — dəvət hədiyyəsi (3 oyun → kristal),
+  // artıq oynayıbsa — Liderbord → Dostlar, kod hazır yazılmış
+  let inv = null;
   try {
-    const fc = new URLSearchParams(location.search).get('friend');
-    if (fc) setTimeout(() => ui.openLeaderboard('friends', fc), 900);
+    inv = parseInvite(location.search);
   } catch {
     /* sandbox */
+  }
+  if (inv) {
+    stripInviteParams();
+    const st = invites.accept(inv);
+    analytics.track('invite_open', { status: st });
+    setTimeout(() => (st === 'new' ? ui.openInvited() : ui.openLeaderboard('friends', inv.code)), 900);
   }
   // Dostdan gələn çağırış linki: ?d=GÜN&s=XAL&n=AD (gündəlik) və ya ?r=XAL&n=AD (rekord)
   let ch = null;
@@ -420,7 +442,7 @@ async function boot() {
     setTimeout(() => ui.openChallenge(ch), 900);
   }
   // Gündəlik hədiyyə avtomatik açılır (çağırış linki ilə gələndə — sonrakı açılışda)
-  else if (progress.dailyStatus().available && progress.stats.games > 0) setTimeout(() => ui.openDaily(true), 700);
+  else if (!inv && progress.dailyStatus().available && progress.stats.games > 0) setTimeout(() => ui.openDaily(true), 700);
   // Anonim statistika — açılışdan sonra, oyunun ilk kadrlarına mane olmadan
   analytics.start();
   // Seriya qoruyucusu (buraxılmış gün) və gündəlik xatırlatma (tətbiqdə)
@@ -435,6 +457,14 @@ async function boot() {
     else if (e.type === 'grant' && e.reward && e.reward.coins > 0) analytics.track('earn_virtual_currency', { virtual_currency_name: 'gems', value: e.reward.coins, source: e.source });
   });
 }
+// Dəvət: dəvət olunan — dəvət edənə xəbər ver (Google hesabı ilə); dəvət edən — yeni qoşulanlar üçün mükafat
+async function checkInvites() {
+  const name = await invites.link();
+  if (name !== null) ui.toast(name ? t('iv_linked', { name: esc(name) }) : t('iv_linkedAnon'), 'check');
+  const r = await invites.claim();
+  if (r) ui.inviteRewarded(r);
+}
+
 // Buraxılmış gün(lər) üçün qoruyucu avtomatik işləyir — oyunçuya bildirilir
 function checkStreak() {
   const r = progress.applyStreakFreeze();
