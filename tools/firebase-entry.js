@@ -41,11 +41,3 @@ export {
   documentId,
   getCount,
 } from 'firebase/firestore/lite';
-// Anonim istifadə statistikası (Google Analytics for Firebase) — www/js/services/analytics.js
-export {
-  isSupported as analyticsSupported,
-  initializeAnalytics,
-  logEvent,
-  setUserProperties,
-  setAnalyticsCollectionEnabled,
-} from 'firebase/analytics';

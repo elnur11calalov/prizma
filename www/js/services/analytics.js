@@ -1,17 +1,20 @@
-// Anonim istifadə statistikası — Google Analytics for Firebase (pulsuz).
+// Anonim istifadə statistikası — Google Analytics 4 (Firebase layihəsinə bağlı "Prizma Web" axını, pulsuz).
 // Nə göndərilir: oyun hadisələri (oyun başladı/bitdi, Səyahət səviyyəsi keçildi/uduzuldu, gücləndirici,
 // paylaşım...), cihaz növü, dil, versiya. Ad, e-poçt, Google hesabı GÖNDƏRİLMİR. Reklam fərdiləşdirməsi
 // və Google signals söndürülüb. Ayarlar → "Anonim statistika" ilə söndürülür.
 //
-// Firebase-də Google Analytics aktiv olmayana qədər heç nə toplanmır (SDK ölçmə ID-sini serverdən alır;
-// aktiv deyilsə — səssizcə sönür). Yerli inkişaf serverində (localhost, testlər) heç vaxt işləmir.
-import { loadFirebase, isNative } from './firebase.js';
+// Birbaşa gtag.js ilə: Firebase JS Analytics SDK ölçmə ID-sini hər dəfə serverdən (webConfig) alır və
+// server onu qaytarmayanda səssizcə heç nə göndərmirdi. ID firebase-config.js-dədir (gizli deyil).
+// Yerli inkişaf serverində (localhost, testlər, ?emu) heç vaxt işləmir.
+import { isNative } from './firebase.js';
+import { FIREBASE_CONFIG } from '../firebase-config.js';
 import { progress } from '../progress.js';
 import { VERSION } from '../config.js';
 import { getLang } from '../i18n.js';
 
 const MAX_QUEUE = 80;
 const NAME_RE = /^[a-z][a-z0-9_]{0,39}$/;
+const GTAG_URL = 'https://www.googletagmanager.com/gtag/js';
 
 function devHost() {
   try {
@@ -36,16 +39,27 @@ export function cleanParams(params) {
   return out;
 }
 
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = () => reject(new Error('gtag'));
+    document.head.appendChild(s);
+  });
+}
+
 class Analytics {
   constructor() {
-    this.a = null;
-    this.fb = null;
+    this.id = FIREBASE_CONFIG.measurementId || '';
+    this.gtag = null;
     this.queue = [];
     this.state = 'idle'; // idle → wait → on | off
   }
 
   get allowed() {
-    return progress.settings.analytics !== false && !devHost();
+    return !!this.id && progress.settings.analytics !== false && !devHost();
   }
 
   // Açılışdan bir az sonra (oyunun ilk kadrlarına mane olmasın)
@@ -62,16 +76,29 @@ class Analytics {
 
   async _init() {
     try {
-      const { fb, app } = await loadFirebase();
-      if (!this.allowed || !(await fb.analyticsSupported())) throw new Error('unsupported');
-      this.fb = fb;
-      this.a = fb.initializeAnalytics(app, {
-        config: { allow_google_signals: false, allow_ad_personalization_signals: false },
-      });
-      fb.setUserProperties(this.a, { platform: isNative() ? 'android_app' : 'web', app_ver: VERSION, lang: getLang() });
+      if (!this.allowed) throw new Error('off');
+      window.dataLayer = window.dataLayer || [];
+      // gtag.js əmrləri "arguments" obyekti kimi gözləyir (massiv yox)
+      const gtag = function () {
+        window.dataLayer.push(arguments);
+      };
+      window[`ga-disable-${this.id}`] = false;
+      // Razılıq rejimi: yalnız statistika; reklam üçün heç nə saxlanmır və istifadə olunmur
+      gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+      gtag('js', new Date());
+      gtag('set', 'user_properties', { platform: isNative() ? 'android_app' : 'web', app_ver: VERSION, lang: getLang() });
+      // reklam fərdiləşdirməsi və Google signals — söndürülüb (config-də deyil, set ilə: hər sorğuya düşür)
+      gtag('set', 'allow_google_signals', false);
+      gtag('set', 'allow_ad_personalization_signals', false);
+      gtag('config', this.id, { allow_google_signals: false, allow_ad_personalization_signals: false });
+      // reklam bloklayıcısı skripti kəsibsə — sönür (növbə yığılmasın)
+      await loadScript(`${GTAG_URL}?id=${encodeURIComponent(this.id)}`);
+      if (!this.allowed) throw new Error('off');
+      this.gtag = gtag;
       this.state = 'on';
       for (const [n, p] of this.queue.splice(0)) this._send(n, p);
     } catch {
+      if (this.id) window[`ga-disable-${this.id}`] = true;
       this.state = 'off';
       this.queue.length = 0;
     }
@@ -79,7 +106,7 @@ class Analytics {
 
   _send(name, params) {
     try {
-      this.fb.logEvent(this.a, name, cleanParams(params));
+      this.gtag('event', name, { ...cleanParams(params), send_to: this.id });
     } catch {
       /* statistika oyunu heç vaxt dayandırmır */
     }
@@ -92,16 +119,16 @@ class Analytics {
   }
 
   setLang(lang) {
-    if (this.state === 'on') this.fb.setUserProperties(this.a, { lang });
+    if (this.state === 'on') this.gtag('set', 'user_properties', { lang });
   }
 
   // Ayarlardakı açar
   setEnabled(on) {
-    if (this.a) this.fb.setAnalyticsCollectionEnabled(this.a, !!on);
+    if (this.id) window[`ga-disable-${this.id}`] = !on;
     if (!on) {
       this.queue.length = 0;
       if (this.state !== 'on') this.state = 'off';
-    } else if (this.state === 'off' && !this.a) {
+    } else if (this.state === 'off' && !this.gtag) {
       this.state = 'idle';
       this.start(500);
     }
