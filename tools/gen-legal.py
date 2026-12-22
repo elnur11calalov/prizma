@@ -2,7 +2,7 @@
 # İstifadə: python3 tools/gen-legal.py www   (www/privacy.html və www/delete-account.html yazılır — əllə dəyişməyin)
 import html, pathlib, sys
 OUT = pathlib.Path(sys.argv[1])
-DATE = {'az': '8 dekabr 2026', 'en': 'December 8, 2026', 'tr': '8 Aralık 2026', 'ru': '8 декабря 2026'}
+DATE = {'az': '23 dekabr 2026', 'en': 'December 23, 2026', 'tr': '23 Aralık 2026', 'ru': '23 декабря 2026'}
 APP = 'Prizma — Blok Bulmacası'
 
 PRIVACY = {
@@ -19,7 +19,7 @@ PRIVACY = {
  ('Saxlama və silmə', ['Hesab məlumatları siz hesabı silənə qədər saxlanılır.', 'Hesabı silmək: tətbiqdə Profil → “Hesabı sil”. Bu zaman Firebase hesabınız, buluddakı irəliləyişiniz, açıq profiliniz, dost kodunuz, dost siyahınız, dəvət qeydiniz və bütün liderbord qeydləriniz silinir. Ətraflı: <a href="delete-account.html">Hesabın silinməsi</a>.', 'Qonaq rejimindəki məlumatlar tətbiqi silməklə və ya brauzer məlumatlarını təmizləməklə silinir.']),
  ('Uşaqlar', ['Oyun 13 yaşdan aşağı uşaqlara yönəlməyib və biz bilərəkdən uşaqlardan şəxsi məlumat toplamırıq.']),
  ('Təhlükəsizlik', ['Bütün əlaqə HTTPS ilə şifrələnir; buluddakı məlumatlara yalnız hesabın sahibi daxil ola bilər (Firestore təhlükəsizlik qaydaları).']),
- ('Dəyişikliklər və əlaqə', ['Bu siyasət dəyişərsə, yenilənmiş versiya bu səhifədə dərc olunur.', 'Suallar üçün Google Play-dəki tətbiq səhifəsində göstərilən tərtibatçı e-poçtuna yazın.']),
+ ('Dəyişikliklər və əlaqə', ['Bu siyasət dəyişərsə, yenilənmiş versiya bu səhifədə dərc olunur.', 'Suallar üçün yazın: <a href="mailto:elnur1calalov@gmail.com">elnur1calalov@gmail.com</a>.']),
 ]),
 'en': ('Privacy Policy', 'Effective date', [
  ('Overview', ['This policy applies to the game “Prizma — Blok Bulmacası” (Android app and web version) and explains what data is collected, how it is used and how it can be deleted.']),
@@ -34,7 +34,7 @@ PRIVACY = {
  ('Retention and deletion', ['Account data is kept until you delete your account.', 'To delete your account: in the app open Profile → “Delete account”. This deletes your Firebase account, cloud progress, public profile, friend code, friend list, invite record and all leaderboard entries. More: <a href="delete-account.html">Account deletion</a>.', 'Guest data is removed by uninstalling the app or clearing browser data.']),
  ('Children', ['The game is not directed at children under 13 and we do not knowingly collect personal data from children.']),
  ('Security', ['All connections are encrypted with HTTPS; cloud data can only be accessed by the account owner (Firestore security rules).']),
- ('Changes and contact', ['If this policy changes, the updated version will be published on this page.', 'For questions, write to the developer email shown on the app’s Google Play page.']),
+ ('Changes and contact', ['If this policy changes, the updated version will be published on this page.', 'For questions, write to: <a href="mailto:elnur1calalov@gmail.com">elnur1calalov@gmail.com</a>.']),
 ]),
 'tr': ('Gizlilik Politikası', 'Yürürlük tarihi', [
  ('Genel', ['Bu politika “Prizma — Blok Bulmacası” oyununa (Android uygulaması ve web sürümü) uygulanır; hangi verilerin toplandığını, nasıl kullanıldığını ve nasıl silinebileceğini açıklar.']),
@@ -49,7 +49,7 @@ PRIVACY = {
  ('Saklama ve silme', ['Hesap verileri siz hesabı silene kadar saklanır.', 'Hesabı silmek için: uygulamada Profil → “Hesabı sil”. Bu işlem Firebase hesabınızı, buluttaki ilerlemenizi, herkese açık profilinizi, arkadaş kodunuzu, arkadaş listenizi, davet kaydınızı ve tüm lider tablosu kayıtlarınızı siler. Ayrıntılar: <a href="delete-account.html">Hesap silme</a>.', 'Misafir verileri uygulamayı kaldırarak veya tarayıcı verilerini temizleyerek silinir.']),
  ('Çocuklar', ['Oyun 13 yaşından küçük çocuklara yönelik değildir ve bilerek çocuklardan kişisel veri toplamıyoruz.']),
  ('Güvenlik', ['Tüm bağlantılar HTTPS ile şifrelenir; buluttaki verilere yalnızca hesap sahibi erişebilir (Firestore güvenlik kuralları).']),
- ('Değişiklikler ve iletişim', ['Bu politika değişirse güncel sürüm bu sayfada yayımlanır.', 'Sorularınız için uygulamanın Google Play sayfasında belirtilen geliştirici e-postasına yazın.']),
+ ('Değişiklikler ve iletişim', ['Bu politika değişirse güncel sürüm bu sayfada yayımlanır.', 'Sorularınız için yazın: <a href="mailto:elnur1calalov@gmail.com">elnur1calalov@gmail.com</a>.']),
 ]),
 'ru': ('Политика конфиденциальности', 'Дата вступления в силу', [
  ('Общие положения', ['Эта политика относится к игре «Prizma — Blok Bulmacası» (приложение для Android и веб-версия) и объясняет, какие данные собираются, как они используются и как их можно удалить.']),
@@ -64,7 +64,7 @@ PRIVACY = {
  ('Хранение и удаление', ['Данные аккаунта хранятся, пока вы не удалите аккаунт.', 'Чтобы удалить аккаунт: в приложении Профиль → «Удалить аккаунт». Удаляются аккаунт Firebase, облачный прогресс, публичный профиль, код друга, список друзей, запись о приглашении и все записи в рейтингах. Подробнее: <a href="delete-account.html">Удаление аккаунта</a>.', 'Гостевые данные удаляются вместе с приложением или при очистке данных браузера.']),
  ('Дети', ['Игра не предназначена для детей младше 13 лет, и мы сознательно не собираем персональные данные детей.']),
  ('Безопасность', ['Все соединения шифруются (HTTPS); доступ к облачным данным имеет только владелец аккаунта (правила безопасности Firestore).']),
- ('Изменения и контакты', ['При изменении политики обновлённая версия публикуется на этой странице.', 'По вопросам пишите на электронную почту разработчика, указанную на странице приложения в Google Play.']),
+ ('Изменения и контакты', ['При изменении политики обновлённая версия публикуется на этой странице.', 'По вопросам пишите: <a href="mailto:elnur1calalov@gmail.com">elnur1calalov@gmail.com</a>.']),
 ]),
 }
 
@@ -72,25 +72,25 @@ DELETE = {
 'az': ('Hesabın və məlumatların silinməsi', [
  ('Tətbiqdən silmək (ən sürətli)', ['<ol><li>Oyunu açın və Google hesabınızla daxil olun.</li><li>Aşağı menyuda <b>Profil</b> bölməsinə keçin.</li><li><b>Hesabı sil</b> düyməsini basın və iki dəfə təsdiqləyin.</li></ol>', 'Silmə dərhal həyata keçirilir.']),
  ('Nə silinir', ['Firebase hesabınız (Google ilə giriş), buluddakı bütün oyun irəliləyişi (kristallar, rekordlar, statistika, görünüşlər, tapşırıqlar, ayarlar), açıq profiliniz, dost kodunuz, dost siyahınız, dəvət qeydiniz və bütün liderbord qeydləriniz.', 'Heç bir məlumat saxlanılmır. Google AdMob-un reklam məlumatları Google-un öz siyasətinə tabedir.']),
- ('Tətbiq olmadan silmə sorğusu', ['Tətbiqə daxil ola bilmirsinizsə, Google Play-dəki tətbiq səhifəsində göstərilən tərtibatçı e-poçtuna “Hesabı silin” mövzusu ilə yazın və Google hesabınızın e-poçt ünvanını göstərin. Sorğu 30 gün ərzində icra olunur.']),
+ ('Tətbiq olmadan silmə sorğusu', ['Tətbiqə daxil ola bilmirsinizsə, <a href="mailto:elnur1calalov@gmail.com">elnur1calalov@gmail.com</a> ünvanına “Hesabı silin” mövzusu ilə yazın və Google hesabınızın e-poçt ünvanını göstərin. Sorğu 30 gün ərzində icra olunur.']),
  ('Qonaq rejimi', ['Hesabsız oynayırsınızsa, məlumatlar yalnız cihazınızdadır: tətbiqi silin və ya brauzer məlumatlarını təmizləyin.']),
 ]),
 'en': ('Delete your account and data', [
  ('Delete in the app (fastest)', ['<ol><li>Open the game and sign in with your Google account.</li><li>Go to <b>Profile</b> in the bottom menu.</li><li>Tap <b>Delete account</b> and confirm twice.</li></ol>', 'Deletion happens immediately.']),
  ('What is deleted', ['Your Firebase account (Google sign-in), all cloud game progress (gems, records, statistics, cosmetics, missions, settings), your public profile, friend code, friend list, invite record and all leaderboard entries.', 'No data is retained. Google AdMob advertising data is governed by Google’s own policy.']),
- ('Request deletion without the app', ['If you cannot sign in to the app, write to the developer email shown on the app’s Google Play page with the subject “Delete my account” and include the email of your Google account. The request is completed within 30 days.']),
+ ('Request deletion without the app', ['If you cannot sign in to the app, write to <a href="mailto:elnur1calalov@gmail.com">elnur1calalov@gmail.com</a> with the subject “Delete my account” and include the email of your Google account. The request is completed within 30 days.']),
  ('Guest mode', ['If you play without an account, data exists only on your device: uninstall the app or clear browser data.']),
 ]),
 'tr': ('Hesabın ve verilerin silinmesi', [
  ('Uygulamadan silme (en hızlı)', ['<ol><li>Oyunu açın ve Google hesabınızla giriş yapın.</li><li>Alt menüde <b>Profil</b> bölümüne gidin.</li><li><b>Hesabı sil</b> düğmesine basın ve iki kez onaylayın.</li></ol>', 'Silme işlemi hemen gerçekleşir.']),
  ('Neler silinir', ['Firebase hesabınız (Google ile giriş), buluttaki tüm oyun ilerlemesi (kristaller, rekorlar, istatistikler, görünümler, görevler, ayarlar), herkese açık profiliniz, arkadaş kodunuz, arkadaş listeniz, davet kaydınız ve tüm lider tablosu kayıtlarınız.', 'Hiçbir veri saklanmaz. Google AdMob reklam verileri Google’ın kendi politikasına tabidir.']),
- ('Uygulama olmadan silme talebi', ['Uygulamaya giriş yapamıyorsanız, uygulamanın Google Play sayfasında belirtilen geliştirici e-postasına “Hesabımı silin” konusuyla yazın ve Google hesabınızın e-posta adresini belirtin. Talep 30 gün içinde yerine getirilir.']),
+ ('Uygulama olmadan silme talebi', ['Uygulamaya giriş yapamıyorsanız, <a href="mailto:elnur1calalov@gmail.com">elnur1calalov@gmail.com</a> adresine “Hesabımı silin” konusuyla yazın ve Google hesabınızın e-posta adresini belirtin. Talep 30 gün içinde yerine getirilir.']),
  ('Misafir modu', ['Hesapsız oynuyorsanız veriler yalnızca cihazınızdadır: uygulamayı kaldırın veya tarayıcı verilerini temizleyin.']),
 ]),
 'ru': ('Удаление аккаунта и данных', [
  ('Удаление в приложении (быстрее всего)', ['<ol><li>Откройте игру и войдите через аккаунт Google.</li><li>Перейдите в раздел <b>Профиль</b> в нижнем меню.</li><li>Нажмите <b>Удалить аккаунт</b> и подтвердите дважды.</li></ol>', 'Удаление происходит сразу.']),
  ('Что удаляется', ['Аккаунт Firebase (вход через Google), весь облачный прогресс (кристаллы, рекорды, статистика, оформления, задания, настройки), публичный профиль, код друга, список друзей, запись о приглашении и все записи в рейтингах.', 'Данные не сохраняются. Рекламные данные Google AdMob регулируются собственной политикой Google.']),
- ('Запрос на удаление без приложения', ['Если вы не можете войти в приложение, напишите на электронную почту разработчика, указанную на странице приложения в Google Play, с темой «Удалить мой аккаунт» и укажите адрес почты вашего аккаунта Google. Запрос выполняется в течение 30 дней.']),
+ ('Запрос на удаление без приложения', ['Если вы не можете войти в приложение, напишите на <a href="mailto:elnur1calalov@gmail.com">elnur1calalov@gmail.com</a> с темой «Удалить мой аккаунт» и укажите адрес почты вашего аккаунта Google. Запрос выполняется в течение 30 дней.']),
  ('Гостевой режим', ['Если вы играете без аккаунта, данные есть только на вашем устройстве: удалите приложение или очистите данные браузера.']),
 ]),
 }

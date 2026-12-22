@@ -1135,12 +1135,11 @@ svg {
 }
 .modal {
   position: relative;
+  display: flex;
+  flex-direction: column;
   width: min(100%, 410px);
   max-height: 100%;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  padding: 22px 18px 18px;
+  overflow: hidden; /* sürüşən hissə .modal-scroll-dur — başlıq və "x" yerində qalır */
   border-radius: 30px;
   /* background-color: qradiyentin altında qatı rəng — kafel gecikəndə belə pəncərə şəffaf görünmür */
   background: #251959 linear-gradient(180deg, #2f1f66 0%, #1b1144 100%);
@@ -1156,7 +1155,16 @@ svg {
   opacity: 0;
   transition: transform 0.34s var(--spring), opacity 0.18s;
   will-change: transform, opacity;
+}
+.modal-scroll {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
+  padding: 22px 18px 18px;
 }
 .modal-wrap.open .modal-backdrop {
   opacity: 1;
@@ -1180,6 +1188,7 @@ svg {
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.08);
   opacity: 0.85;
+  z-index: 2;
 }
 .modal-title {
   margin: 2px 40px 16px;
@@ -1189,6 +1198,20 @@ svg {
   align-items: center;
   justify-content: center;
   gap: 8px;
+}
+/* Sabit başlıq: ölçülər əvvəlki kimidir (22+2 yuxarı, 16 aşağı) — aşağı boşluq sürüşən hissəyə keçib */
+.has-head .modal > .modal-title {
+  flex: none;
+  margin: 0;
+  padding: 24px 58px 8px;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.15s;
+}
+.has-head .modal-scroll {
+  padding-top: 7px;
+}
+.has-head.scrolled .modal > .modal-title {
+  border-bottom-color: rgba(255, 255, 255, 0.14);
 }
 .modal-title svg {
   width: 28px;

@@ -843,15 +843,21 @@ export class UI {
   // ─── Modal sistemi ───
   modal({ title, titleId, body, buttons = [], cls = '', dismissable = true, onClose }) {
     const root = $('#modalRoot');
-    const wrap = el(`<div class="modal-wrap ${cls}">
+    const head = title ? `<h2 class="modal-title" ${titleId ? `id="${titleId}"` : ''}>${title}</h2>` : '';
+    const wrap = el(`<div class="modal-wrap ${cls}${dismissable && title ? ' has-head' : ''}">
       <div class="modal-backdrop"></div>
       <div class="modal" role="dialog" aria-modal="true">
-        ${dismissable ? `<button class="modal-x" aria-label="${t('close')}">${ICON.close}</button>` : ''}
-        ${title ? `<h2 class="modal-title" ${titleId ? `id="${titleId}"` : ''}>${title}</h2>` : ''}
-        <div class="modal-body"></div>
-        <div class="modal-btns"></div>
+        ${dismissable ? `<button class="modal-x" aria-label="${t('close')}">${ICON.close}</button>${head}` : ''}
+        <div class="modal-scroll">
+          ${dismissable ? '' : head}
+          <div class="modal-body"></div>
+          <div class="modal-btns"></div>
+        </div>
       </div>
     </div>`);
+    // Başlıq və "x" yerində qalır, yalnız altındakı məzmun sürüşür; sürüşəndə başlığın altında nazik xətt görünür
+    const sc = $('.modal-scroll', wrap);
+    sc.addEventListener('scroll', () => wrap.classList.toggle('scrolled', sc.scrollTop > 2), { passive: true });
     if (body) $('.modal-body', wrap).appendChild(typeof body === 'string' ? el(`<div>${body}</div>`) : body);
     const close = () => this.closeModal(wrap);
     wrap._onClose = onClose;

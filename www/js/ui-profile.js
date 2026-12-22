@@ -234,7 +234,7 @@ const methods = {
     // Seçilmiş avatar görünən yerdə olsun
     requestAnimationFrame(() => {
       const sel = $('.av-item.sel', body);
-      const box = $('.modal', wrap);
+      const box = $('.modal-scroll', wrap);
       if (sel && box && sel.offsetTop > box.clientHeight * 0.6) box.scrollTop = sel.offsetTop - box.clientHeight / 2;
     });
   },
