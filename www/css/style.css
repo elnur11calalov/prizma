@@ -714,13 +714,17 @@ svg {
   80% { transform: scale(1.12); }
 }
 .logo-title {
-  margin: 0;
+  margin: -0.2em 0 0;
   font-weight: 1000;
   font-size: clamp(54px, 17vw, 92px);
   letter-spacing: 2px;
   line-height: 1;
   position: relative;
 }
+/* Gradient yalnız elementin qutusunu boyayır: "İ"-nin nöqtəsi sətirdən yuxarı çıxır və kəsilirdi —
+   hər iki qat eyni qədər yuxarı genişlənir (yerləşmə dəyişmir: .logo-title-in mənfi kənarı) */
+.logo-title .lt-glow,
+.logo-title .lt-text { padding-top: 0.2em; }
 /* Kölgə və parıltı ayrıca, HƏRƏKƏTSİZ alt təbəqədədir (.lt-glow) — rəng axını (.lt-text) hər kadr
    yenidən çəkiləndə 24px bulanıq filtr də hər kadr yenidən hesablanmasın (zəif GPU-da ağır idi) */
 .logo-title .lt-glow {

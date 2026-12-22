@@ -46,6 +46,9 @@ Səhifələri dəyişmək: `tools/gen-legal.py` faylındakı mətni dəyiş → 
 4. **Play App Signing:** Google-un tövsiyəsi ilə açıq qalır. Bizim açar (GitHub Secrets) **yükləmə
    açarı** olur; Firebase-ə Play Console → App integrity bölməsindəki **app signing** SHA-1-i də
    əlavə et (yoxsa Play-dən yüklənən tətbiqdə Google girişi işləməz).
+   > İmza açarının (`prizma-upload.jks`) və şifrələrinin **ayrıca nüsxəsini saxla**: GitHub Secrets-ə yazılan
+   > dəyəri geri oxumaq olmur. Yığma iş axınını (`android.yml`) silib yenidən yaratma və başqa repoya
+   > köçürəndə `versionCode`-u yoxla — nömrə sıfırdan başlayar, Play isə yalnız daha böyüyünü qəbul edir.
 5. **AAB yüklə:** GitHub → Actions → "Android APK" → son uğurlu yığma → `prizma-aab-play`
    artefaktı → içindəki `.aab` faylını Console → Testing → Closed testing → Create release.
 
@@ -59,13 +62,17 @@ Səhifələri dəyişmək: `tools/gen-legal.py` faylındakı mətni dəyiş → 
 | **Şəxsi məlumat:** ad, e-poçt, istifadəçi ID-si | Toplanır (Google girişi), məqsəd: hesabın idarəsi, tətbiqin funksionallığı; isteğe bağlı |
 | **Şəkil:** profil şəkli (URL) | Toplanır, isteğe bağlı, funksionallıq |
 | **Tətbiq fəaliyyəti:** oyun irəliləyişi, xallar | Toplanır, funksionallıq (sinxron, liderbord) |
+| **Tətbiq fəaliyyəti:** tətbiqlə qarşılıqlı əlaqə (oyun hadisələri) | Toplanır, **analitika** (Google Analytics); isteğe bağlı — Ayarlar → "Anonim statistika" |
 | **Cihaz və ya digər ID-lər:** reklam ID-si | Toplanır və **paylaşılır** (Google AdMob), məqsəd: reklam |
-| **Təxmini məkan** (IP-dən) | AdMob tərəfindən, reklam |
+| **Cihaz və ya digər ID-lər:** təsadüfi Analytics identifikatoru | Toplanır, analitika |
+| **Təxmini məkan** (IP-dən) | AdMob (reklam) və Google Analytics (ölkə səviyyəsində, analitika) |
 | **Diaqnostika** | AdMob SDK-sı toplaya bilər — reklam/analitika |
 
 ### Digər formlar
 
+- **App access:** "Bütün funksiyalar xüsusi giriş olmadan açıqdır" (Google girişi könüllüdür, qonaq kimi tam oynanılır).
 - **Ads:** "Tətbiqdə reklam var" — **Bəli**.
+- **Advertising ID:** **Bəli**, məqsəd — reklam (AdMob SDK-sı `AD_ID` icazəsini özü əlavə edir).
 - **Target audience:** **13+** (13–15, 16–17, 18+). 13-dən aşağı seçilsə, Families qaydaları və
   xüsusi reklam məhdudiyyətləri tətbiq olunur — tövsiyə olunmur.
 - **Content rating (IARC):** zorakılıq yox, qumar yox (oyun valyutası real pula satılmır),
@@ -75,9 +82,15 @@ Səhifələri dəyişmək: `tools/gen-legal.py` faylındakı mətni dəyiş → 
 
 ### Mağaza materialları
 
-- İkon 512×512 PNG (`assets/` qovluğundakı ikondan).
-- Banner (feature graphic) 1024×500.
-- Telefon ekran görüntüləri: 4–8 ədəd (ana menyu, oyun, Səyahət xəritəsi, kolleksiya, uğurlar).
+Hazırdır — `store/` qovluğu (`node tools/store-assets.mjs` oyunun özündən yenidən yaradır):
+
+| Fayl | Play Console-da yeri |
+|---|---|
+| `store/icon-512.png` | App icon (512×512) |
+| `store/<dil>/feature-graphic.jpg` | Feature graphic (1024×500) |
+| `store/<dil>/phone-1…6.jpg` | Phone screenshots (1080×1920) |
+
+Dillər: `az`, `en`, `tr`, `ru` — Console-da hər dilin öz mağaza səhifəsinə (Store listing → Manage translations).
 
 ---
 
@@ -97,6 +110,11 @@ Səhifələri dəyişmək: `tools/gen-legal.py` faylındakı mətni dəyiş → 
    Ən sadə yol: GitHub-da `elnur11calalov.github.io` adlı repo yarat, ora `app-ads.txt` faylı qoy:
    `google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0` (pub-ID AdMob → Settings-də),
    Play-də Website: `https://elnur11calalov.github.io`.
+
+### Nə vaxt real ID-lərə keçmək
+
+Qapalı test zamanı **TEST ID-ləri qalsın** — testçilərin real reklama toxunması "etibarsız trafik" sayıla bilər.
+Real ID-lər istehsala (production) göndəriləcək AAB-də qoyulur.
 
 ### Qadağalar (hesabın bağlanmaması üçün)
 
