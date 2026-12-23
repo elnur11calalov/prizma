@@ -1,0 +1,70 @@
+# Yığılmış AAB və APK-nı Microsoft Defender ilə yoxlayır (Windows-da endirəndə "virus" xəbərdarlığı çıxmasın).
+# Skan heç nəyi silmir və Microsoft-a fayl göndərmir.
+name: Defender yoxlaması
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Android APK yığmasının nömrəsi (run id)'
+        required: true
+  push:
+    paths: ['.github/workflows/defender.yml']
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  scan:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Yığılmış faylları endir
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.run_id || '51344939291' }}
+        run: |
+          gh run download "$RUN" -n prizma-aab-play -D art/aab
+          gh run download "$RUN" -n prizma-apk -D art/apk
+          ls -lR art
+
+      - name: Yığma repodakı kodla eynidir?
+        shell: bash
+        run: |
+          mkdir -p x && unzip -q -o art/aab/*.aab 'base/assets/public/*' -d x
+          diff -rq www x/base/assets/public || true
+          sha256sum www/js/profile-model.js x/base/assets/public/js/profile-model.js
+
+      - name: Defender
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"
+          Set-Service WinDefend -StartupType Automatic -ErrorAction SilentlyContinue
+          Start-Service WinDefend -ErrorAction SilentlyContinue
+          Set-MpPreference -MAPSReporting Advanced -SubmitSamplesConsent NeverSend
+          Update-MpSignature
+          Get-MpComputerStatus | Format-List AMServiceEnabled,AntivirusEnabled,RealTimeProtectionEnabled,AMProductVersion,AntivirusSignatureVersion,AntivirusSignatureLastUpdated
+          function Scan($name, $path) {
+            $o = & $mp -Scan -ScanType 3 -File (Resolve-Path $path).Path -DisableRemediation 2>&1 | Out-String
+            $t = ([regex]::Matches($o, 'Threat\s+:\s*(\S+)') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique) -join ', '
+            Write-Host ("[{0}] exit={1} {2}" -f $name, $LASTEXITCODE, $(if ($t) { "TAPILDI: $t" } else { ($o -split "`n" | Select-String 'found|failed|error') -join ' ' }))
+            if ($t) { Write-Host $o }
+            return [bool]$t
+          }
+          # Nəzarət: skaner işləyirsə, bu standart sınaq sətrini mütləq tanımalıdır (hissə-hissə yazılıb)
+          $e = 'X5O!P%@AP[4\PZX54(P^)7CC)7}$' + 'EICAR-STANDARD-' + 'ANTIVIRUS-TEST-FILE!$H+H*'
+          New-Item -ItemType Directory t | Out-Null
+          [IO.File]::WriteAllText("$PWD\t\control.txt", $e)
+          Scan 'nezaret-EICAR' t\control.txt | Out-Null
+          Scan 'AAB' (Get-ChildItem art\aab\*.aab).FullName | Out-Null
+          Scan 'APK' (Get-ChildItem art\apk\*.apk).FullName | Out-Null
+          Compress-Archive art\aab\*.aab t\prizma-aab-play.zip
+          Scan 'ZIP' t\prizma-aab-play.zip | Out-Null
+          Scan 'www' www | Out-Null
+          Scan 'profile-model.js' www\js\profile-model.js | Out-Null
+          exit 0
