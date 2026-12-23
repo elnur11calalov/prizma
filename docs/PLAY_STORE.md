@@ -99,7 +99,9 @@ Dillər: `az`, `en`, `tr`, `ru` — Console-da hər dilin öz mağaza səhifəsi
 ## 3. ✋ AdMob
 
 1. <https://admob.google.com> → hesab yarat (eyni Google hesabı), ödəniş və vergi məlumatları.
-2. **Apps → Add app → Android**. Tətbiq hələ Play-də deyilsə "No" seç; sonra Play-ə çıxanda bağla.
+2. **Apps → Add app → Android**. Tətbiq hələ Play-də deyilsə "No" seç; ad — "Prizma: Block Puzzle"
+   (mağazadakı ilə eyni). Play-də hamıya açılandan sonra App settings → App store details bölməsində bağla:
+   AdMob yoxlaması (2–3 gün) yalnız onda başlayır, o vaxta qədər reklamlar məhduddur.
 3. Yaradılan **App ID**-ni (`ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY`) götür.
 4. **Ad units** yarat:
    - **Rewarded** — ad: "prizma_rewarded";
