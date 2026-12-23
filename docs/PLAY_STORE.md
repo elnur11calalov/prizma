@@ -63,7 +63,7 @@ Səhifələri dəyişmək: `tools/gen-legal.py` faylındakı mətni dəyiş → 
 | **Şəxsi məlumat:** ad, e-poçt, istifadəçi ID-si | Toplanır (Google girişi), məqsəd: hesabın idarəsi, tətbiqin funksionallığı; isteğe bağlı |
 | **Şəkil:** profil şəkli (URL) | Toplanır, isteğe bağlı, funksionallıq |
 | **Tətbiq fəaliyyəti:** oyun irəliləyişi, xallar | Toplanır, funksionallıq (sinxron, liderbord) |
-| **Tətbiq fəaliyyəti:** tətbiqlə qarşılıqlı əlaqə (oyun hadisələri) | Toplanır, **analitika** (Google Analytics); isteğe bağlı — Ayarlar → "Anonim statistika" |
+| **Tətbiq fəaliyyəti:** tətbiqlə qarşılıqlı əlaqə (App interactions) | Toplanır və **paylaşılır** (AdMob: reklam, analitika, saxtakarlığın qarşısı); Google Analytics-də isteğe bağlı — Ayarlar → "Anonim statistika" |
 | **Cihaz və ya digər ID-lər:** reklam ID-si | Toplanır və **paylaşılır** (Google AdMob), məqsəd: reklam |
 | **Cihaz və ya digər ID-lər:** təsadüfi Analytics identifikatoru | Toplanır, analitika |
 | **Təxmini məkan** (IP-dən) | AdMob (reklam) və Google Analytics (ölkə səviyyəsində, analitika) |
