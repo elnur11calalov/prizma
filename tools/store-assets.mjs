@@ -2,6 +2,7 @@
 // Ekranlar oyunun özündən çəkilir (brauzer + avtomatik oyunçu), üstünə başlıq yazılır.
 // İstifadə: node tools/store-assets.mjs            → store/ qovluğu yenidən yaranır
 //           node tools/store-assets.mjs az en      → yalnız seçilən dillər
+//           node tools/store-assets.mjs --banner   → yalnız bannerlər (ekran görüntüləri dəyişmir)
 // Ölçülər: ikon 512×512 PNG, banner 1024×500 (şəffaflıq yoxdur), telefon 1080×1920 JPEG.
 import { chromium } from 'playwright';
 import http from 'node:http';
@@ -15,12 +16,13 @@ const OUT = path.join(ROOT, 'store');
 const ALL = ['az', 'en', 'tr', 'ru'];
 const picked = process.argv.slice(2).filter((l) => ALL.includes(l));
 const LANGS = picked.length ? picked : ALL;
+const BANNER_ONLY = process.argv.includes('--banner');
 
 const TXT = {
-  az: { sub: 'BLOK BULMACASI', cap: ['Blokları yerləşdir,\nxətləri partlat!', '120 səviyyəlik\nSəyahət', 'Buz, kristal\nvə bombalar', '14 tema —\nhər birinin öz bloku', 'Hər gün yeni\ntapşırıqlar', 'İnternetsiz də\noynanılır'] },
+  az: { sub: 'BLOK PARTLATMA OYUNU', cap: ['Blokları yerləşdir,\nxətləri partlat!', '120 səviyyəlik\nSəyahət', 'Buz, kristal\nvə bombalar', '14 tema —\nhər birinin öz bloku', 'Hər gün yeni\ntapşırıqlar', 'İnternetsiz də\noynanılır'] },
   en: { sub: 'BLOCK PUZZLE', cap: ['Place blocks,\nblast lines!', 'A Journey of\n120 levels', 'Ice, gems\nand bombs', '14 themes, each\nwith its own blocks', 'New missions\nevery day', 'Plays offline,\nanywhere'] },
-  tr: { sub: 'BLOK BULMACA', cap: ['Blokları yerleştir,\nsatırları patlat!', '120 seviyelik\nYolculuk', 'Buz, kristal\nve bombalar', '14 tema, her birinin\nkendi bloğu', 'Her gün yeni\ngörevler', 'İnternetsiz de\noynanır'] },
-  ru: { sub: 'БЛОК-ГОЛОВОЛОМКА', cap: ['Ставь блоки,\nвзрывай линии!', 'Путешествие:\n120 уровней', 'Лёд, кристаллы\nи бомбы', '14 тем — у каждой\nсвои блоки', 'Новые задания\nкаждый день', 'Работает\nбез интернета'] },
+  tr: { sub: 'BLOK PATLATMA OYUNU', cap: ['Blokları yerleştir,\nsatırları patlat!', '120 seviyelik\nYolculuk', 'Buz, kristal\nve bombalar', '14 tema, her birinin\nkendi bloğu', 'Her gün yeni\ngörevler', 'İnternetsiz de\noynanır'] },
+  ru: { sub: 'БЛОК ПАЗЛ И КУБИКИ', cap: ['Ставь блоки,\nвзрывай линии!', 'Путешествие:\n120 уровней', 'Лёд, кристаллы\nи бомбы', '14 тем — у каждой\nсвои блоки', 'Новые задания\nкаждый день', 'Работает\nбез интернета'] },
 };
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/json' };
@@ -155,7 +157,7 @@ const icon = fs.readFileSync(path.join(ROOT, 'assets', 'icon-foreground.png')).t
 const banner = (lang, sub) => `<!doctype html><html lang="${lang}"><meta charset="utf-8"><style>${FONTS}
 *{margin:0}body{width:1024px;height:500px;overflow:hidden;background:radial-gradient(60% 90% at 24% 40%,#6a35e8,transparent),radial-gradient(60% 90% at 88% 90%,#b0246e,transparent),#130a3a;font-family:N,sans-serif;display:flex;align-items:center;justify-content:center}
 img{width:470px;height:470px;margin:0 -50px 0 -60px}h1{font-size:138px;line-height:1.1;padding-top:.2em;margin-top:-.2em;font-weight:1000;letter-spacing:4px;background:linear-gradient(90deg,#ffd84d,#4fe8a0 34%,#43c8ff 64%,#b99bff);-webkit-background-clip:text;color:transparent}
-p{color:#fff;font-size:${sub.length > 14 ? 33 : 38}px;font-weight:800;letter-spacing:9px;opacity:.92}</style><img src="data:image/png;base64,${icon}"><section><h1>PRİZMA</h1><p>${sub}</p></section></html>`;
+p{color:#fff;font-size:${sub.length > 14 ? 33 : 38}px;font-weight:800;white-space:nowrap;letter-spacing:${sub.length > 16 ? 5 : 9}px;opacity:.92}</style><img src="data:image/png;base64,${icon}"><section><h1>PRİZMA</h1><p>${sub}</p></section></html>`;
 
 fs.mkdirSync(OUT, { recursive: true });
 // İkon tam kvadratdır (künclər dolu): yuvarlaqlaşdırmanı Play özü edir
@@ -180,6 +182,7 @@ for (const lang of LANGS) {
   const dir = path.join(OUT, lang);
   fs.mkdirSync(dir, { recursive: true });
   await render(banner(lang, TXT[lang].sub), 1024, 500, { path: path.join(dir, 'feature-graphic.jpg'), type: 'jpeg', quality: 94 });
+  if (BANNER_ONLY) continue;
   await Promise.all(
     SCENES.map(async (s, i) => {
       const { ctx, page } = await openGame(lang, s.seed);

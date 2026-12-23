@@ -42,7 +42,8 @@ Səhifələri dəyişmək: `tools/gen-legal.py` faylındakı mətni dəyiş → 
 2. **Yeni şəxsi hesablar üçün qapalı test:** istehsala (hamıya) çıxmazdan əvvəl ən azı **12 testçi
    14 gün ardıcıl** qapalı testdə olmalıdır. Testçilərin Gmail ünvanlarını siyahıya əlavə et, onlara
    test linkini göndər.
-3. **Tətbiq yarat:** ad — "Prizma: Blok Bulmacası", növ — Oyun, Pulsuz.
+3. **Tətbiq yarat:** əsas dil — English (en-US), ad — "Prizma: Block Puzzle", növ — Oyun, Pulsuz. Azərbaycan, türk
+   və rus adları mağaza səhifəsinin tərcümələrində yazılır (bölmə 4).
 4. **Play App Signing:** Google-un tövsiyəsi ilə açıq qalır. Bizim açar (GitHub Secrets) **yükləmə
    açarı** olur; Firebase-ə Play Console → App integrity bölməsindəki **app signing** SHA-1-i də
    əlavə et (yoxsa Play-dən yüklənən tətbiqdə Google girişi işləməz).
@@ -130,72 +131,89 @@ Real ID-lər istehsala (production) göndəriləcək AAB-də qoyulur.
 
 ## 4. Mağaza mətnləri
 
+Google təkrar edilən açar sözlərə görə tətbiqi rədd edə bilər: mətnlərə söz siyahısı əlavə etmə. Başqa
+oyunların adını ("Block Blast" və s.) heç bir mətndə işlətmə.
+
 ### Azərbaycan dili
 
-**Ad (≤30):** Prizma: Blok Bulmacası
-**Qısa təsvir (≤80):** Parlaq blokları yerləşdir, xətləri partlat, rekord qır! Oflayn oynanılır.
+**Ad (≤30):** Prizma: Blok Partlatma Oyunu
+**Qısa təsvir (≤80):** Blokları yerləşdir, xətləri partlat! İnternetsiz oynanılan blok puzzle oyunu.
 **Tam təsvir:**
 
-> Prizma — rahatladan və eyni zamanda düşündürən blok bulmacasıdır. Fiqurları 8×8 taxtaya sürüşdür,
+> Prizma — rahatladan və eyni zamanda düşündürən blok partlatma oyunudur. Rəngli kubları 8×8 taxtaya sürüşdür,
 > sıra və ya sütunu doldur — partlasın! Bir gedişdə bir neçə xətt və ardıcıl seriyalar böyük xal gətirir.
 >
-> ★ Klassik rejim — sonsuz oyun, öz rekordunu qır
+> Tapmaca və məntiq oyunlarını sevənlər üçün: qaydası sadədir, vaxt məhdudiyyəti yoxdur, hər gediş isə
+> beyni işlədir. Beş dəqiqəlik fasilədə də, uzun yolda da oynamaq olar.
+>
+> ★ Klassik rejim — sonsuz blok puzzle, öz rekordunu qır
 > ★ Səyahət — 120 səviyyə, 8 dünya: buz, daş, kristal və bomba tapşırıqları
 > ★ Gündəlik çağırış — hamı üçün eyni fiqurlar, gündə bir cəhd, günün liderbordu
 > ★ 14 tema, hər birinin öz bloku: cəvahir, maqma, buz, kosmos, ləçək və s.
 > ★ 9 lövhə görünüşü, 9 partlama effekti, 8 səs paketi və fon musiqisi
 > ★ 34 avatar, uğurlar, gündəlik və həftəlik tapşırıqlar, hədiyyələr
 > ★ Google ilə giriş — irəliləyiş bütün cihazlarda; dostlar və liderbord
-> ★ İnternetsiz oynanılır
+> ★ İnternetsiz oyun — yolda, metroda, təyyarədə oynanılır
 >
 > Azərbaycan, İngilis, Türk və Rus dillərində.
 
 ### English
 
 **Title:** Prizma: Block Puzzle
-**Short description:** Place glowing blocks, blast lines and beat your record! Plays offline.
+**Short description:** Place blocks, blast lines and beat your record! A block puzzle game, offline.
 **Full description:**
 
-> Prizma is a relaxing yet clever block puzzle. Drag pieces onto the 8×8 board and fill a row or a
+> Prizma is a relaxing yet clever block puzzle game. Drag colorful cubes onto the 8×8 board and fill a row or a
 > column to blast it! Multiple lines at once and combo streaks bring big scores.
 >
-> ★ Classic — endless play, beat your best
+> Made for fans of brain teasers and logic games: the rules are simple, there is no time limit, and every move
+> makes you think. Play a quick round on a break or settle in for a long one.
+>
+> ★ Classic — endless block game, beat your best
 > ★ Journey — 120 levels across 8 worlds with ice, stone, gem and bomb goals
 > ★ Daily Challenge — the same pieces for everyone, one try a day, daily leaderboard
 > ★ 14 themes, each with its own blocks: jewel, magma, ice, cosmic, petal and more
 > ★ 9 board skins, 9 blast effects, 8 sound packs with music
 > ★ 34 avatars, achievements, daily and weekly missions, gifts
 > ★ Sign in with Google — progress on all devices; friends and leaderboards
-> ★ Plays offline
+> ★ Offline game — no Wi-Fi needed, play on the bus, metro or plane
 >
 > Available in English, Azerbaijani, Turkish and Russian.
 
 ### Türkçe
 
-**Başlık:** Prizma: Blok Bulmaca
-**Kısa açıklama:** Parlak blokları yerleştir, satırları patlat, rekor kır! Çevrimdışı oynanır.
+**Başlık:** Prizma: Blok Patlatma Oyunu
+**Kısa açıklama:** Blokları yerleştir, satırları patlat! İnternetsiz oynanan blok bulmaca oyunu.
 **Tam açıklama:**
 
-> Prizma hem rahatlatan hem düşündüren bir blok bulmacadır. Parçaları 8×8 tahtaya sürükle, bir satır
+> Prizma hem rahatlatan hem düşündüren bir blok patlatma oyunudur. Renkli küpleri 8×8 tahtaya sürükle, bir satır
 > veya sütunu doldur — patlasın! Aynı anda birkaç satır ve seriler büyük puan getirir.
 >
-> ★ Klasik — sonsuz oyun, rekorunu kır
+> Bulmaca ve zeka oyunlarını sevenler için: kuralları basit, süre sınırı yok, her hamle düşündürür.
+> Kısa bir molada da uzun bir yolculukta da oynayabilirsin.
+>
+> ★ Klasik — sonsuz blok bulmaca, rekorunu kır
 > ★ Yolculuk — 8 dünyada 120 seviye: buz, taş, kristal ve bomba görevleri
 > ★ Günlük meydan okuma — herkese aynı parçalar, günde bir deneme, günün lider tablosu
 > ★ Her birinin kendi bloğu olan 14 tema: mücevher, magma, buz, kozmik, çiçek ve daha fazlası
 > ★ 9 tahta görünümü, 9 patlama efekti, müzikli 8 ses paketi
 > ★ 34 avatar, başarımlar, günlük ve haftalık görevler, hediyeler
 > ★ Google ile giriş — ilerleme tüm cihazlarda; arkadaşlar ve lider tablosu
-> ★ Çevrimdışı oynanır
+> ★ İnternetsiz oyun — otobüste, metroda, uçakta oynanır
+>
+> Türkçe, Azerbaycanca, İngilizce ve Rusça.
 
 ### Русский
 
-**Название:** Призма: Блок-головоломка
-**Краткое описание:** Ставь яркие блоки, взрывай линии и бей рекорды! Игра без интернета.
+**Название:** Призма: Блок Пазл и Кубики
+**Краткое описание:** Ставь кубики, взрывай линии и бей рекорды! Блок пазл без интернета.
 **Полное описание:**
 
-> Призма — расслабляющая и умная блок-головоломка. Перетаскивай фигуры на поле 8×8, заполняй ряд
+> Призма — расслабляющий и умный блок пазл. Перетаскивай цветные кубики на поле 8×8, заполняй ряд
 > или столбец — и он взрывается! Несколько линий сразу и серии приносят много очков.
+>
+> Для тех, кто любит головоломки и логические игры: правила простые, ограничения по времени нет,
+> а подумать придётся над каждым ходом. Подойдёт и для короткого перерыва, и для долгой дороги.
 >
 > ★ Классика — бесконечная игра, побей свой рекорд
 > ★ Путешествие — 120 уровней в 8 мирах: лёд, камень, кристаллы и бомбы
@@ -204,7 +222,9 @@ Real ID-lər istehsala (production) göndəriləcək AAB-də qoyulur.
 > ★ 9 оформлений поля, 9 эффектов взрыва, 8 звуковых пакетов с музыкой
 > ★ 34 аватара, достижения, ежедневные и еженедельные задания, подарки
 > ★ Вход через Google — прогресс на всех устройствах; друзья и рейтинги
-> ★ Работает без интернета
+> ★ Игра без интернета — в автобусе, метро и самолёте
+>
+> На русском, азербайджанском, турецком и английском языках.
 
 ---
 
