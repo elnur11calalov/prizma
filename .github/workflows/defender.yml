@@ -17,7 +17,11 @@ permissions:
 
 jobs:
   scan:
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
       - run: git config --global core.autocrlf false # fayllar bayt-bayt müqayisə olunur
@@ -45,10 +49,17 @@ jobs:
         run: |
           $ErrorActionPreference = 'Continue'
           $mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"
-          Set-Service WinDefend -StartupType Automatic -ErrorAction SilentlyContinue
-          Start-Service WinDefend -ErrorAction SilentlyContinue
+          # GitHub-ın Windows maşınlarında Defender söndürülüb — yalnız bu müvəqqəti maşında işə salınır
+          Get-Service WinDefend | Format-List Status,StartType
+          $pol = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender'
+          if (Test-Path $pol) { Get-ItemProperty $pol | Out-String | Write-Host; Remove-ItemProperty $pol -Name DisableAntiSpyware,DisableAntiVirus -ErrorAction SilentlyContinue }
+          & sc.exe config WinDefend start= auto
+          & sc.exe start WinDefend | Out-Null
+          & $mp -wdenable
+          for ($i = 0; $i -lt 12 -and (Get-Service WinDefend).Status -ne 'Running'; $i++) { Start-Sleep 5 }
+          Get-Service WinDefend | Format-List Status,StartType
           Set-MpPreference -MAPSReporting Advanced -SubmitSamplesConsent NeverSend
-          Update-MpSignature
+          & $mp -SignatureUpdate
           Get-MpComputerStatus | Format-List AMServiceEnabled,AntivirusEnabled,RealTimeProtectionEnabled,AMProductVersion,AntivirusSignatureVersion,AntivirusSignatureLastUpdated
           function Scan($name, $path) {
             $o = & $mp -Scan -ScanType 3 -File (Resolve-Path $path).Path -DisableRemediation 2>&1 | Out-String
@@ -67,5 +78,13 @@ jobs:
           Compress-Archive art\aab\*.aab t\prizma-aab-play.zip
           Scan 'ZIP' t\prizma-aab-play.zip | Out-Null
           Scan 'www' www | Out-Null
-          Scan 'profile-model.js' www\js\profile-model.js | Out-Null
+          if (Scan 'profile-model.js' www\js\profile-model.js) {
+            # Hansı hissə işə salır: sətir bloklarını bir-bir çıxarıb yenidən yoxla
+            $L = [IO.File]::ReadAllLines("$PWD\www\js\profile-model.js"); $n = 12; $sz = [math]::Ceiling($L.Count / $n)
+            for ($k = 0; $k -lt $n; $k++) {
+              $keep = for ($j = 0; $j -lt $L.Count; $j++) { if ([math]::Floor($j / $sz) -ne $k) { $L[$j] } }
+              [IO.File]::WriteAllLines("$PWD\t\v$k.js", [string[]]$keep)
+              Scan ("bloksuz {0}-{1}" -f ($k * $sz + 1), (($k + 1) * $sz)) "t\v$k.js" | Out-Null
+            }
+          }
           exit 0
