@@ -96,6 +96,8 @@ jobs:
           # Firebase konsoluna əlavə ediləcək barmaq izi (açıq məlumatdır, gizli deyil)
           BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
           "$BT/apksigner" verify --print-certs prizma-debug.apk | grep -E "SHA-1|SHA-256" || true
+          # Paket adı, versiya, SDK və icazələr — Play formalarını doldurmazdan əvvəl yoxlamaq üçün
+          "$BT/aapt2" dump badging prizma-debug.apk | grep -E "^package|minSdk|targetSdk|sdkVersion|uses-permission|native-code" || true
 
       # Google Play üçün AAB (yalnız əsl imza açarı ilə — debug açarı ilə Play qəbul etmir)
       - name: Play üçün AAB yığ
@@ -108,6 +110,10 @@ jobs:
         run: |
           ./gradlew bundleRelease --no-daemon --stacktrace
           cp app/build/outputs/bundle/release/app-release.aab "../prizma-${PRIZMA_VERSION_NAME}-${PRIZMA_VERSION_CODE}.aab"
+          ls -l ../prizma-*.aab
+          # Bu barmaq izi yükləmə açarının SHA-1-i ilə eyni olmalıdır
+          keytool -printcert -jarfile ../prizma-*.aab | grep -E "SHA1|SHA256" || true
+          grep -E "versionCode|versionName|targetSdk|uses-permission|debuggable" app/build/intermediates/merged_manifests/release/*/AndroidManifest.xml || true
 
       - name: AAB-ni yüklə (artifact)
         if: env.PRIZMA_KEYSTORE != ''

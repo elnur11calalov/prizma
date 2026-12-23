@@ -51,6 +51,7 @@ Səhifələri dəyişmək: `tools/gen-legal.py` faylındakı mətni dəyiş → 
    > köçürəndə `versionCode`-u yoxla — nömrə sıfırdan başlayar, Play isə yalnız daha böyüyünü qəbul edir.
 5. **AAB yüklə:** GitHub → Actions → "Android APK" → son uğurlu yığma → `prizma-aab-play`
    artefaktı → içindəki `.aab` faylını Console → Testing → Closed testing → Create release.
+   Yalnız **1.10.3 (129)** və daha yeni yığmalar yararlıdır: əvvəlkilər köhnə açarla imzalanıb.
 
 ### Data safety (Məlumat təhlükəsizliyi) formu — cavablar
 

@@ -156,10 +156,13 @@ function enterGame() {
   setTimeout(queueLayout, 60);
 }
 
-// Klassik yarımçıq oyunu bitir (yaddaşdakı gündəlik oyuna toxunmadan)
+// Klassik yarımçıq oyunu bitir (yaddaşdakı gündəlik oyuna toxunmadan).
+// Oyun yalnız yaddaşda ola bilər (tətbiq yenidən açılıb, ya da arada başqa rejim oynanılıb) —
+// əvvəl yüklənir ki, xalı rekorda, statistikaya və liderborda yazılsın, itməsin.
 function abandonClassic() {
+  const live = game.mode === 'classic' && game.score > 0; // yaddaşdakı oyun saxlanmışdan təzədir
+  if (!live && game.hasSave('classic')) game.resumeSaved('classic');
   if (game.mode === 'classic') game.abandon();
-  else game.clearSave('classic');
 }
 
 const handlers = {

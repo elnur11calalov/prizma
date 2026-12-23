@@ -104,8 +104,29 @@ class AuthService {
     return this.user;
   }
 
+  // Android: klassik Google Sign-In-in yadda saxladığı hesabı unut (GoogleAccountPlugin.java).
+  // Firebase plagini çıxışda yalnız Credential Manager-i təmizləyir — bunsuz növbəti girişdə hesab
+  // seçimi çıxmır, əvvəlki hesab avtomatik seçilir. Alınmasa və ya cavab gəlməsə, giriş davam edir.
+  async _forgetGoogle() {
+    try {
+      const P = nativePlugin('PrizmaGoogle');
+      if (P && P.forget) await Promise.race([P.forget(), new Promise((res) => setTimeout(res, 3000))]);
+    } catch (e) {
+      console.warn('[PrizmaAuth] forget: ' + String(e && e.message));
+    }
+  }
+
+  // Native tərəfdən çıxış: növbəti girişdə hesab siyahısı açılsın
+  async _nativeSignOut() {
+    if (!isNative()) return;
+    const FA = nativePlugin('FirebaseAuthentication');
+    if (FA) await FA.signOut().catch(() => {});
+    await this._forgetGoogle();
+  }
+
   // Android: Google ID tokenini al. Əvvəl Credential Manager, alınmasa — klassik Google Sign-In.
-  async _nativeGoogleIdToken() {
+  // pick: hesab seçimi mütləq göstərilsin (giriş); yenidən təsdiqdə lazım deyil — hesab artıq məlumdur.
+  async _nativeGoogleIdToken({ pick = false } = {}) {
     const FA = nativePlugin('FirebaseAuthentication');
     if (!FA) throw new AuthError({ kind: 'unavailable', stage: 'native', code: 'PLUGIN_UNAVAILABLE', message: 'FirebaseAuthentication plugin not found', hint: 'unknown' });
     let res;
@@ -115,6 +136,7 @@ class AuthService {
       const first = fail(e1, 'native');
       if (first.kind === 'cancelled') throw first;
       console.warn('[PrizmaAuth] Credential Manager alınmadı, klassik Google Sign-In yoxlanılır: ' + first.diag.code + ' · ' + first.diag.message);
+      if (pick) await this._forgetGoogle();
       try {
         res = await FA.signInWithGoogle({ useCredentialManager: false });
       } catch (e2) {
@@ -138,7 +160,7 @@ class AuthService {
     const { fb, auth } = fbx;
     try {
       if (isNative()) {
-        const idToken = await this._nativeGoogleIdToken();
+        const idToken = await this._nativeGoogleIdToken({ pick: true });
         let r;
         try {
           r = await fb.signInWithCredential(auth, fb.GoogleAuthProvider.credential(idToken));
@@ -172,10 +194,7 @@ class AuthService {
 
   async signOut() {
     const { fb, auth } = await loadFirebase();
-    if (isNative()) {
-      const FA = nativePlugin('FirebaseAuthentication');
-      if (FA) await FA.signOut().catch(() => {});
-    }
+    await this._nativeSignOut();
     await fb.signOut(auth);
     this.user = null;
     this._emit();
@@ -209,10 +228,7 @@ class AuthService {
     } catch (e) {
       throw fail(e, 'firebase');
     }
-    if (isNative()) {
-      const FA = nativePlugin('FirebaseAuthentication');
-      if (FA) await FA.signOut().catch(() => {});
-    }
+    await this._nativeSignOut();
     this.user = null;
     this._emit();
   }

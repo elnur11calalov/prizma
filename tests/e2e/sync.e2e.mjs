@@ -275,7 +275,7 @@ async function deviceWithPlugin(b, name, pluginJs, opts = {}) {
       r.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ error: { code: 403, message: 'Missing or insufficient permissions.', status: 'PERMISSION_DENIED' } }) })
     );
   }
-  await ctx.addInitScript(`window.__calls = []; window.Capacitor = { isNativePlatform: () => true, Plugins: { FirebaseAuthentication: { ${pluginJs}, signOut: async () => {} } } };`);
+  await ctx.addInitScript(`window.__calls = []; window.Capacitor = { isNativePlatform: () => true, Plugins: { FirebaseAuthentication: { ${pluginJs}, signOut: async () => {} }, PrizmaGoogle: { forget: async () => { window.__calls.push({ forget: true }); } } } };`);
   const p = await ctx.newPage();
   p.logs = [];
   p.on('console', (m) => p.logs.push(m.type() + ' ' + m.text()));
@@ -307,8 +307,11 @@ async function scenarioDiagnostics(b) {
   let p = await deviceWithPlugin(b, 'G1', `signInWithGoogle: async (o) => { window.__calls.push(o || {}); if (!o || o.useCredentialManager !== false) throw { message: '[16] Account reauth failed.' }; return { credential: { idToken: ${JSON.stringify(tok)} } }; }`);
   let r = await trySignIn(p);
   check(r.owner && !r.modal, `G1: Credential Manager uğursuz → klassik girişlə daxil oldu (owner=${!!r.owner})`);
-  check(r.calls.length === 2 && r.calls[1].useCredentialManager === false, 'G1: ikinci cəhd useCredentialManager:false ilə');
+  check(r.calls.length === 3 && r.calls[1].forget && r.calls[2].useCredentialManager === false, 'G1: klassik girişdən əvvəl köhnə hesab unudulur (hesab seçimi çıxsın), sonra useCredentialManager:false');
   check(p.logs.some((l) => /Credential Manager alınmadı.*ACCOUNT_REAUTH_FAILED \[16\]/.test(l)), 'G1: ilk xəta loga yazıldı');
+  // Çıxış: Google-un yadda saxladığı hesab da unudulur — növbəti girişdə başqa hesab seçmək olsun
+  const out = await p.evaluate(async () => { window.__calls.length = 0; const m = await import('./js/services/cloud-sync.js'); const res = await m.cloud.signOut({ force: true }); return { res, calls: window.__calls, owner: window.__prizma.progress.owner }; });
+  check(out.res.ok && !out.owner && out.calls.length === 1 && out.calls[0].forget, 'G1: hesabdan çıxanda Google hesabı unudulur');
   await p.context().close();
 
   // 2) Hər iki yol uğursuz → pəncərədə dəqiq kod + ilk cəhdin kodu + məsləhət + logcat
@@ -339,6 +342,24 @@ async function scenarioDiagnostics(b) {
   r = await trySignIn(p);
   check(r.modal === 'firestore/permission-denied' && /Rules/.test(r.hint || ''), `G4: Firestore qaydaları xətası (${r.modal})`);
   check(!r.owner, 'G4: bulud oxunmadısa giriş geri alındı (qonaq qaldı)');
+  await p.context().close();
+}
+
+// ── Yarımçıq klassik oyun: tətbiq yenidən açılandan sonra menyudakı "Yeni oyun" xalı itirmir ──
+async function scenarioAbandon(b) {
+  log('\n── Yarımçıq oyun: "Yeni oyun" xalı rekorda yazır ──');
+  const p = await deviceWithPlugin(b, 'N', 'signInWithGoogle: async () => ({})');
+  await p.evaluate(() => { const { game } = window.__prizma; game.newGame('classic'); Object.assign(game, { score: 9000, moves: 80, linesGame: 60, playTime: 600 }); game.save(); });
+  await p.reload();
+  await p.waitForTimeout(1500);
+  await p.evaluate(() => { while (window.__prizma.ui.hasModal()) window.__prizma.ui.closeModal(); });
+  await p.click('#btnNew', { force: true });
+  await p.waitForTimeout(400);
+  await p.click('.modal-btns .btn.danger', { force: true });
+  await p.waitForTimeout(600);
+  const r = await p.evaluate(() => { const { game, progress } = window.__prizma; return { best: progress.best, games: progress.stats.games, score: game.score, state: game.state }; });
+  check(r.best === 9000 && r.games === 1, `N: yarımçıq oyunun xalı saxlanıldı (rekord=${r.best}, oyun=${r.games})`);
+  check(r.score === 0 && r.state === 'play', `N: yeni oyun sıfırdan başladı (xal=${r.score}, ${r.state})`);
   await p.context().close();
 }
 
@@ -537,6 +558,7 @@ try {
   await scenarioConflictChoices(browser);
   await clearEmulators();
   await scenarioDiagnostics(browser);
+  await scenarioAbandon(browser);
   await clearEmulators();
   await scenarioLeaderboard(browser);
   await clearEmulators();

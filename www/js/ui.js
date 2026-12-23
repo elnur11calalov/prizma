@@ -983,7 +983,7 @@ export class UI {
                 cls: 'secondary',
                 icon: 'restart',
                 onClick: () => {
-                  this.confirm(t('restartConfirm'), () => {
+                  this.confirm(t(g.mode === 'adv' ? 'restartLevelConfirm' : 'restartConfirm'), () => {
                     while (this.hasModal()) this.closeModal();
                     this.handlers.restart();
                   });

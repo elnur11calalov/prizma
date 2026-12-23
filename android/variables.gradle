@@ -1,6 +1,7 @@
 ext {
     // @capacitor-firebase/authentication: Google ilə giriş
     rgcfaIncludeGoogle = true
+    playServicesAuthVersion = '20.7.0'
     minSdkVersion = 24
     compileSdkVersion = 36
     targetSdkVersion = 36
