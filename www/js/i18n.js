@@ -1,7 +1,7 @@
 // Çoxdilli dəstək: Azərbaycan (əsas), English, Türkçe, Русский
 const STR = {
   az: {
-    subtitle: 'Blok Bulmacası',
+    subtitle: 'Blok Partlatma Oyunu',
     play: 'OYNA',
     continue: 'DAVAM ET',
     newGame: 'Yeni oyun',
@@ -1099,7 +1099,7 @@ const STR = {
     achd_journey: "Collect {n} stars in Journey",
   },
   tr: {
-    subtitle: 'Blok Bulmacası',
+    subtitle: 'Blok Patlatma Oyunu',
     play: 'OYNA',
     continue: 'DEVAM ET',
     newGame: 'Yeni oyun',
@@ -1648,7 +1648,7 @@ const STR = {
     achd_journey: "Yolculukta {n} yıldız topla",
   },
   ru: {
-    subtitle: 'Блок-головоломка',
+    subtitle: 'Блок Пазл и Кубики',
     play: 'ИГРАТЬ',
     continue: 'ПРОДОЛЖИТЬ',
     newGame: 'Новая игра',

@@ -3,10 +3,10 @@
 <title>Account deletion — Prizma</title><meta name="robots" content="index"><style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#ece8ff;background:linear-gradient(180deg,#2b1466,#130a3a 40%,#07051a) fixed}
 main{max-width:760px;margin:0 auto;padding:28px 20px 60px}h1{font-size:28px;margin:8px 0 4px}h2{font-size:19px;margin:28px 0 6px;color:#d9c8ff}
 .meta{opacity:.7;font-size:14px}a{color:#8fd8ff}.langs{display:flex;gap:6px;flex-wrap:wrap}.langs button{font:inherit;font-size:14px;font-weight:700;padding:6px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;cursor:pointer}
-.langs button.on{background:#7b3cff;border-color:#b77bff}section[data-l]{display:none}section[data-l].on{display:block}.app{display:flex;align-items:center;gap:10px;font-weight:800;opacity:.9}
+.langs button.on{background:#7b3cff;border-color:#b77bff}[data-l]{display:none}section[data-l].on{display:block}.app span.on{display:inline}.app{display:flex;align-items:center;gap:10px;font-weight:800;opacity:.9}
 .app i{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#ff3d6e,#ffd23f 40%,#27d3f5 70%,#b65cff)}ol{padding-left:22px}footer{margin-top:40px;font-size:13px;opacity:.6}</style></head>
 <body><main>
-<div class="app"><i></i><span>Prizma — Blok Bulmacası</span></div>
+<div class="app"><i></i><span data-l="az" lang="az">Prizma: Blok Partlatma Oyunu</span><span data-l="en" lang="en">Prizma: Block Puzzle</span><span data-l="tr" lang="tr">Prizma: Blok Patlatma Oyunu</span><span data-l="ru" lang="ru">Призма: Блок Пазл и Кубики</span></div>
 <div class="langs" role="tablist"><button data-set="az">AZ</button><button data-set="en">EN</button><button data-set="tr">TR</button><button data-set="ru">RU</button></div>
 <section data-l="az" lang="az"><h1>Hesabın və məlumatların silinməsi</h1>
 <h2>Tətbiqdən silmək (ən sürətli)</h2><ol><li>Oyunu açın və Google hesabınızla daxil olun.</li><li>Aşağı menyuda <b>Profil</b> bölməsinə keçin.</li><li><b>Hesabı sil</b> düyməsini basın və iki dəfə təsdiqləyin.</li></ol><p>Silmə dərhal həyata keçirilir.</p>
@@ -36,6 +36,6 @@ main{max-width:760px;margin:0 auto;padding:28px 20px 60px}h1{font-size:28px;marg
 </main>
 <script>
 (function(){var q=new URLSearchParams(location.search).get('lang');var n=(navigator.language||'en').slice(0,2);var L=['az','en','tr','ru'];var cur=L.indexOf(q)>=0?q:(L.indexOf(n)>=0?n:'en');
-function set(l){cur=l;document.documentElement.lang=l;document.querySelectorAll('section[data-l]').forEach(function(s){s.classList.toggle('on',s.dataset.l===l)});document.querySelectorAll('[data-set]').forEach(function(b){b.classList.toggle('on',b.dataset.set===l)});}
+function set(l){cur=l;document.documentElement.lang=l;document.querySelectorAll('[data-l]').forEach(function(s){s.classList.toggle('on',s.dataset.l===l)});document.querySelectorAll('[data-set]').forEach(function(b){b.classList.toggle('on',b.dataset.set===l)});}
 document.querySelectorAll('[data-set]').forEach(function(b){b.onclick=function(){set(b.dataset.set)}});set(cur);})();
 </script></body></html>

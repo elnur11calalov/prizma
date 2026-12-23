@@ -1,7 +1,7 @@
 {
-  "name": "Prizma — Blok Bulmacası",
+  "name": "Prizma: Blok Partlatma Oyunu",
   "short_name": "Prizma",
-  "description": "Parıltılı, axıcı blok bulmacası. Fiqurları yerləşdir, sıraları partlat, seriya qur!",
+  "description": "Parıltılı, axıcı blok partlatma oyunu. Fiqurları yerləşdir, sıraları partlat, seriya qur!",
   "id": "./",
   "start_url": "./",
   "scope": "./",

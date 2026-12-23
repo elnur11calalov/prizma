@@ -1,6 +1,6 @@
-# 💎 PRİZMA — Blok Bulmacası
+# 💎 PRİZMA — Blok Partlatma Oyunu
 
-Parıltılı, axıcı və "bir oyun da oynayım" hissi yaradan **8×8 blok bulmaca** mobil oyunu.
+Parıltılı, axıcı və "bir oyun da oynayım" hissi yaradan **8×8 blok partlatma** mobil oyunu.
 Fiqurları taxtaya sürüşdür, sıraları və sütunları doldur — partlasınlar! Seriya qur, rekord vur.
 
 > Android tətbiqi (APK), iOS layihəsi və oflayn işləyən veb-tətbiq (PWA) — hamısı eyni koddan.
