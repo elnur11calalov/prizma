@@ -20,6 +20,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
+      - run: git config --global core.autocrlf false # fayllar bayt-bayt müqayisə olunur
       - uses: actions/checkout@v4
 
       - name: Yığılmış faylları endir
@@ -35,7 +36,7 @@ jobs:
       - name: Yığma repodakı kodla eynidir?
         shell: bash
         run: |
-          mkdir -p x && unzip -q -o art/aab/*.aab 'base/assets/public/*' -d x
+          7z x -y -bso0 -ox art/aab/*.aab 'base/assets/public/*'
           diff -rq www x/base/assets/public || true
           sha256sum www/js/profile-model.js x/base/assets/public/js/profile-model.js
 
