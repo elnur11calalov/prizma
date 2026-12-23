@@ -45,8 +45,10 @@ Səhifələri dəyişmək: `tools/gen-legal.py` faylındakı mətni dəyiş → 
 3. **Tətbiq yarat:** əsas dil — English (en-US), ad — "Prizma: Block Puzzle", növ — Oyun, Pulsuz. Azərbaycan, türk
    və rus adları mağaza səhifəsinin tərcümələrində yazılır (bölmə 4).
 4. **Play App Signing:** Google-un tövsiyəsi ilə açıq qalır. Bizim açar (GitHub Secrets) **yükləmə
-   açarı** olur; Firebase-ə Play Console → App integrity bölməsindəki **app signing** SHA-1-i də
-   əlavə et (yoxsa Play-dən yüklənən tətbiqdə Google girişi işləməz).
+   açarı** olur. Google tətbiqi "kvanta davamlı" imzada **üç** öz açarı ilə imzalayır (ikisi Android 17+,
+   biri köhnə versiyalar üçün). Üçünün də SHA-1 və SHA-256-sını (cəmi 6 kod) Firebase → Project settings →
+   Your apps → Add fingerprint ilə əlavə et, yoxsa Play-dən yüklənən tətbiqdə Google girişi işləməz.
+   Yükləmə açarının kodları (`F4:02:2C:54…`, `21:E2:9C:6F…`) da orada qalır.
    > İmza açarının (`prizma-upload.jks`) və şifrələrinin **ayrıca nüsxəsini saxla**: GitHub Secrets-ə yazılan
    > dəyəri geri oxumaq olmur. Yığma iş axınını (`android.yml`) silib yenidən yaratma və başqa repoya
    > köçürəndə `versionCode`-u yoxla — nömrə sıfırdan başlayar, Play isə yalnız daha böyüyünü qəbul edir.
