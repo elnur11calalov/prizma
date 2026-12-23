@@ -1,13 +1,12 @@
-# Yığılmış AAB və APK-nı Microsoft Defender ilə yoxlayır (Windows-da endirəndə "virus" xəbərdarlığı çıxmasın).
-# Skan heç nəyi silmir və Microsoft-a fayl göndərmir.
+# Hər APK/AAB yığmasından sonra: fayllar repodakı kodla eynidirmi və Microsoft Defender onlarda nəsə tapırmı.
+# (2026-12-23: endiriləndə Windows profile-model.js-i səhvən "Trojan" saymışdı.) Microsoft-a fayl göndərilmir.
 name: Defender yoxlaması
 
 on:
+  workflow_run:
+    workflows: ['Android APK']
+    types: [completed]
   workflow_dispatch:
-    inputs:
-      run_id:
-        description: 'Android APK yığmasının nömrəsi (run id)'
-        required: true
   push:
     paths: ['.github/workflows/defender.yml']
 
@@ -17,74 +16,67 @@ permissions:
 
 jobs:
   scan:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-2022, windows-2025]
-    runs-on: ${{ matrix.os }}
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: windows-2025
     timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - run: git config --global core.autocrlf false # fayllar bayt-bayt müqayisə olunur
+      - name: Hansı yığma yoxlanılır
+        id: run
+        shell: bash
+        env:
+          FROM_BUILD: ${{ github.event.workflow_run.id }}
+        run: |
+          git config --global core.autocrlf false # fayllar bayt-bayt müqayisə olunur
+          ID="${FROM_BUILD:-$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/android.yml/runs?status=success&per_page=1" -q '.workflow_runs[0].id')}"
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+          echo "sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ID" -q .head_sha)" >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.run.outputs.sha }}
 
       - name: Yığılmış faylları endir
         shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RUN: ${{ inputs.run_id || '51344939291' }}
         run: |
-          gh run download "$RUN" -n prizma-aab-play -D art/aab
-          gh run download "$RUN" -n prizma-apk -D art/apk
-          ls -lR art
+          gh run download "${{ steps.run.outputs.id }}" -n prizma-aab-play -D art/aab
+          gh run download "${{ steps.run.outputs.id }}" -n prizma-apk -D art/apk
+          sha256sum art/*/*
 
-      - name: Yığma repodakı kodla eynidir?
+      - name: Yığma repodakı kodla eynidir
         shell: bash
         run: |
           7z x -y -bso0 -ox art/aab/*.aab 'base/assets/public/*'
-          diff -rq www x/base/assets/public || true
-          sha256sum www/js/profile-model.js x/base/assets/public/js/profile-model.js
+          # cordova*.js fayllarını Capacitor özü əlavə edir
+          D=$(diff -rq www x/base/assets/public | grep -v 'cordova.*\.js$' || true)
+          if [ -n "$D" ]; then echo "$D"; echo "::error::AAB-dəki fayllar repodakından fərqlidir"; exit 1; fi
 
-      - name: Defender
+      - name: Microsoft Defender
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Continue'
           $mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"
-          # GitHub-ın Windows maşınlarında Defender söndürülüb — yalnız bu müvəqqəti maşında işə salınır
-          Get-Service WinDefend | Format-List Status,StartType
-          $pol = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender'
-          if (Test-Path $pol) { Get-ItemProperty $pol | Out-String | Write-Host; Remove-ItemProperty $pol -Name DisableAntiSpyware,DisableAntiVirus -ErrorAction SilentlyContinue }
-          & sc.exe config WinDefend start= auto
-          & sc.exe start WinDefend | Out-Null
+          # GitHub maşınında xidmət bəzən söndürülmüş olur
           & $mp -wdenable
           for ($i = 0; $i -lt 12 -and (Get-Service WinDefend).Status -ne 'Running'; $i++) { Start-Sleep 5 }
-          Get-Service WinDefend | Format-List Status,StartType
           Set-MpPreference -MAPSReporting Advanced -SubmitSamplesConsent NeverSend
           & $mp -SignatureUpdate
-          Get-MpComputerStatus | Format-List AMServiceEnabled,AntivirusEnabled,RealTimeProtectionEnabled,AMProductVersion,AntivirusSignatureVersion,AntivirusSignatureLastUpdated
           function Scan($name, $path) {
             $o = & $mp -Scan -ScanType 3 -File (Resolve-Path $path).Path -DisableRemediation 2>&1 | Out-String
-            $t = ([regex]::Matches($o, 'Threat\s+:\s*(\S+)') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique) -join ', '
-            Write-Host ("[{0}] exit={1} {2}" -f $name, $LASTEXITCODE, $(if ($t) { "TAPILDI: $t" } else { ($o -split "`n" | Select-String 'found|failed|error') -join ' ' }))
-            if ($t) { Write-Host $o }
-            return [bool]$t
+            $code = $LASTEXITCODE
+            Write-Host "== $name (exit=$code)`n$o"
+            return $code
           }
           # Nəzarət: skaner işləyirsə, bu standart sınaq sətrini mütləq tanımalıdır (hissə-hissə yazılıb)
           $e = 'X5O!P%@AP[4\PZX54(P^)7CC)7}$' + 'EICAR-STANDARD-' + 'ANTIVIRUS-TEST-FILE!$H+H*'
           New-Item -ItemType Directory t | Out-Null
           [IO.File]::WriteAllText("$PWD\t\control.txt", $e)
-          Scan 'nezaret-EICAR' t\control.txt | Out-Null
-          Scan 'AAB' (Get-ChildItem art\aab\*.aab).FullName | Out-Null
-          Scan 'APK' (Get-ChildItem art\apk\*.apk).FullName | Out-Null
-          Compress-Archive art\aab\*.aab t\prizma-aab-play.zip
-          Scan 'ZIP' t\prizma-aab-play.zip | Out-Null
-          Scan 'www' www | Out-Null
-          if (Scan 'profile-model.js' www\js\profile-model.js) {
-            # Hansı hissə işə salır: sətir bloklarını bir-bir çıxarıb yenidən yoxla
-            $L = [IO.File]::ReadAllLines("$PWD\www\js\profile-model.js"); $n = 12; $sz = [math]::Ceiling($L.Count / $n)
-            for ($k = 0; $k -lt $n; $k++) {
-              $keep = for ($j = 0; $j -lt $L.Count; $j++) { if ([math]::Floor($j / $sz) -ne $k) { $L[$j] } }
-              [IO.File]::WriteAllLines("$PWD\t\v$k.js", [string[]]$keep)
-              Scan ("bloksuz {0}-{1}" -f ($k * $sz + 1), (($k + 1) * $sz)) "t\v$k.js" | Out-Null
-            }
-          }
+          $o = & $mp -Scan -ScanType 3 -File "$PWD\t\control.txt" -DisableRemediation 2>&1 | Out-String
+          if ($o -notmatch 'EICAR') { Write-Host $o; Write-Host '::error::Skaner işləmir — nəticə etibarsızdır'; exit 1 }
+          $bad = 0
+          if (Scan 'AAB' (Get-ChildItem art\aab\*.aab).FullName) { $bad++ }
+          if (Scan 'APK' (Get-ChildItem art\apk\*.apk).FullName) { $bad++ }
+          if (Scan 'www' www) { $bad++ }
+          if ($bad) { Write-Host '::error::Defender nəsə tapdı (yuxarıdakı "Threat" sətrinə bax)'; exit 1 }
           exit 0
