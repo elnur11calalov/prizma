@@ -17,9 +17,9 @@ import { storage } from '../storage.js';
 import { monthBoard, dayBoard, boardWritable, buildEntry, entryPlausible, makeFriendCode, normalizeCode, CODE_RE, MAX_FRIENDS, safePhoto, sortRows, chunk } from '../social.js';
 import { standingFrom } from '../share.js';
 
-const CACHE_KEY = 'prizma.lb.cache';
-const BEST_KEY = 'prizma.lb.best';
-const PENDING_KEY = 'prizma.lb.pending';
+const CACHE_KEY = 'kuboland.lb.cache';
+const BEST_KEY = 'kuboland.lb.best';
+const PENDING_KEY = 'kuboland.lb.pending';
 const TOP_N = 50;
 
 export class SocialError extends Error {

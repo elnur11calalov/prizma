@@ -15,7 +15,7 @@ import io.capawesome.capacitorjs.plugins.firebase.authentication.R;
  * (klassik Google Sign-In) olubsa, Google həmin hesabı yadda saxlayır və növbəti girişdə hesab seçimini
  * göstərmədən yenə onunla daxil edir. forget() bundan sonra hesab siyahısının açılmasını təmin edir.
  */
-@CapacitorPlugin(name = "PrizmaGoogle")
+@CapacitorPlugin(name = "KubolandGoogle")
 public class GoogleAccountPlugin extends Plugin {
 
     @PluginMethod

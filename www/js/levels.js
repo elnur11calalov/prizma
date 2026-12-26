@@ -8,6 +8,10 @@
 // ─────────────────────────────────────────────────────────────
 import { GRID } from './config.js';
 import { mulberry32, hashSeed } from './generator.js';
+
+// Səviyyə toxumları sabitdir: dəyişsə, 120 səviyyənin hamısı dəyişər (yenidən kalibrləmə lazım olar)
+const LEVEL_SEED = 0x101eb788;
+const PIECES_SEED = 0xf9ef4ea;
 import { LEVEL_MOVES, LEVEL_EASE } from './levels-data.js';
 
 export const LEVELS_PER_WORLD = 15;
@@ -174,7 +178,7 @@ export function getLevel(n) {
 
 // Gediş limiti olmadan səviyyə (kalibrləmə aləti üçün də)
 export function buildLevel(n, ease = 0) {
-  const rnd = mulberry32(hashSeed('prizma-level-' + n));
+  const rnd = mulberry32(hashSeed(String(n), LEVEL_SEED));
   const { goals, boss, hard, k, wi, d } = goalsFor(n, rnd, ease);
   // Xüsusi xanalar
   const need = { g: [], i: 0, s: 0, b: 0 };
@@ -245,7 +249,7 @@ export function buildLevel(n, ease = 0) {
     // bombalar: ilk bomba bu qədər gedişə partlayır, hər növbəti +4 (setupLevel)
     bombTimer: Math.max(10, 16 - Math.floor(d / 2) - (boss ? 1 : 0)) + ease * 3,
     layout: { colors: colors.join(''), kinds: kinds.join('') },
-    seed: hashSeed('prizma-level-pieces-' + n),
+    seed: hashSeed(String(n), PIECES_SEED),
     intro: Object.keys(INTRO).find((m) => INTRO[m] === n) || null,
     ease,
     moves: 0,

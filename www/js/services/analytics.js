@@ -1,4 +1,4 @@
-// Anonim istifadə statistikası — Google Analytics 4 (Firebase layihəsinə bağlı "Prizma Web" axını, pulsuz).
+// Anonim istifadə statistikası — Google Analytics 4 (Firebase layihəsinə bağlı veb axını, pulsuz).
 // Nə göndərilir: oyun hadisələri (oyun başladı/bitdi, Səyahət səviyyəsi keçildi/uduzuldu, gücləndirici,
 // paylaşım...), cihaz növü, dil, versiya. Ad, e-poçt, Google hesabı GÖNDƏRİLMİR. Reklam fərdiləşdirməsi
 // və Google signals söndürülüb. Ayarlar → "Anonim statistika" ilə söndürülür.

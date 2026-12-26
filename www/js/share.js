@@ -343,10 +343,10 @@ export async function shareContent({ text, blob = null, title = 'KUBOLAND' }) {
 }
 
 // Gündəlik oyunun son halı ("bu gün artıq oynadın" pəncərəsindən də kartla paylaşılsın)
-export const DAILY_SHOT_KEY = 'prizma.dailyShot.v1';
+export const DAILY_SHOT_KEY = 'kuboland.dailyShot.v1';
 
 // ─── Gələn çağırış: yadda saxlanılır ki, oyun bitəndə nəticə müqayisə olunsun ───
-const CH_KEY = 'prizma.challenge.v1';
+const CH_KEY = 'kuboland.challenge.v1';
 export function saveChallenge(storage, ch) {
   storage.set(CH_KEY, { ...ch, at: Date.now() });
 }

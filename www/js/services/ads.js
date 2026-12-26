@@ -10,8 +10,9 @@
 //   • Reklam gedəndə oyunun səsi dayanır.
 // ─────────────────────────────────────────────────────────────
 import { ADS } from '../ads-config.js';
+import '../storage.js'; // köhnə adlı açarlar əvvəlcə köçürülsün
 
-const STORE_KEY = 'prizma.ads.v1';
+const STORE_KEY = 'kuboland.ads.v1';
 const today = () => new Date().toISOString().slice(0, 10);
 
 // ─── Saf qərar funksiyaları (testlənir) ───

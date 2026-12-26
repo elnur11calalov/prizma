@@ -3,10 +3,10 @@
 // ─────────────────────────────────────────────────────────────
 
 export const GRID = 8;
-export const SAVE_KEY = 'prizma.save.v1';
-export const VERSION = '1.10.6';
+export const SAVE_KEY = 'kuboland.save.v1';
+export const VERSION = '1.10.7';
 // Məxfilik siyasəti və hesab silmə səhifələri (GitHub Pages; tools/gen-legal.py yaradır)
-export const SITE_URL = 'https://elnur11calalov.github.io/prizma/';
+export const SITE_URL = 'https://elnur11calalov.github.io/kuboland/';
 export const PRIVACY_URL = SITE_URL + 'privacy.html';
 
 // Fiqurlar: [ad, nümunə, çəki, səviyyə(tier)]

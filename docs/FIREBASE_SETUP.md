@@ -37,11 +37,11 @@ yeni test açarı yaratdığı üçün **öz sabit açarımız** lazımdır.
 
 ```bash
 # 1) Açar yarat (şifrələri yadda saxla! itsə, Play-də tətbiqi yeniləmək çətinləşir)
-keytool -genkeypair -v -keystore prizma-upload.jks -alias prizma \
+keytool -genkeypair -v -keystore kuboland-upload.jks -alias kuboland \
         -keyalg RSA -keysize 2048 -validity 10000
 
 # 2) SHA-1 və SHA-256-nı göstər
-keytool -list -v -keystore prizma-upload.jks -alias prizma
+keytool -list -v -keystore kuboland-upload.jks -alias kuboland
 ```
 
 Android Studio-da lokal debug build edəcəksənsə, onun açarını da əlavə et:
@@ -74,20 +74,20 @@ Repozitoriya → **Settings → Secrets and variables → Actions → New reposi
 | Ad | Dəyər |
 |---|---|
 | `GOOGLE_SERVICES_JSON_BASE64` | `google-services.json` faylının base64-ü |
-| `ANDROID_KEYSTORE_BASE64` | `prizma-upload.jks` faylının base64-ü |
+| `ANDROID_KEYSTORE_BASE64` | `kuboland-upload.jks` faylının base64-ü |
 | `ANDROID_KEYSTORE_PASSWORD` | keystore şifrəsi |
-| `ANDROID_KEY_ALIAS` | `prizma` |
+| `ANDROID_KEY_ALIAS` | açarın ləqəbi: açar yaradılanda `-alias`-dan sonra yazılan söz (mövcud açar köhnə adla yaradılıb, bu secret-i dəyişmə) |
 | `ANDROID_KEY_PASSWORD` | açar şifrəsi (adətən keystore şifrəsi ilə eyni) |
 
 Faylı base64-ə çevirmək:
 
 ```bash
 # macOS
-base64 -i prizma-upload.jks | pbcopy
+base64 -i kuboland-upload.jks | pbcopy
 # Linux
-base64 -w0 prizma-upload.jks
+base64 -w0 kuboland-upload.jks
 # Windows (PowerShell) — panoya kopyalayır
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("prizma-upload.jks")) | Set-Clipboard
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("kuboland-upload.jks")) | Set-Clipboard
 ```
 
 ## 6. Yoxlama
@@ -122,10 +122,10 @@ ikinci dəfə cəhd edir. Hər iki cəhdin kodu pəncərədə görünür.
 ### Logcat (kompüterdə, USB ilə)
 
 ```bash
-adb logcat | grep -iE "PrizmaAuth|FirebaseAuthentication|GoogleAuth|Credential"
+adb logcat | grep -iE "KubolandAuth|FirebaseAuthentication|GoogleAuth|Credential"
 ```
 
-`[PrizmaAuth] {"kind":...,"stage":...,"code":...,"message":...}` sətri tətbiqin gördüyü xətadır;
+`[KubolandAuth] {"kind":...,"stage":...,"code":...,"message":...}` sətri tətbiqin gördüyü xətadır;
 `Capacitor/FirebaseAuthentication` sətirləri Android tərəfindəki orijinal istisnadır (exception).
 
 ### Kodlar

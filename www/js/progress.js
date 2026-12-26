@@ -7,8 +7,8 @@ import { ProfileModel, freshState, migrateV1, sanitizeState, todayKey, weekKey, 
 import { emptyReplica, newReplicaId, sanitizeReplica } from './sync-merge.js';
 import { dailyKey } from './generator.js';
 
-const KEY_V1 = 'prizma.profile.v1';
-const KEY = 'prizma.profile.v2';
+const KEY_V1 = 'kuboland.profile.v1';
+const KEY = 'kuboland.profile.v2';
 
 function loadState() {
   const v2 = sanitizeState(storage.get(KEY));

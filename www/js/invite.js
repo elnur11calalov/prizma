@@ -9,7 +9,7 @@ import { SITE_URL, INVITE_GAMES, INVITE_MAX } from './config.js';
 import { CODE_RE, normalizeCode } from './social.js';
 import { cleanName } from './share.js';
 
-export const INVITE_KEY = 'prizma.invite.v1';
+export const INVITE_KEY = 'kuboland.invite.v1';
 
 export function inviteUrl(code, name = '', base = SITE_URL) {
   const p = new URLSearchParams();

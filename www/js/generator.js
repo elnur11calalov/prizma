@@ -200,8 +200,9 @@ export function dailyKey(d = new Date()) {
 }
 
 // FNV-1a 32-bit
-export function hashSeed(str) {
-  let h = 0x811c9dc5;
+// from — əvvəlki hissənin hash-ı: hashSeed('b', hashSeed('a')) === hashSeed('ab')
+export function hashSeed(str, from = 0x811c9dc5) {
+  let h = from;
   for (let i = 0; i < str.length; i++) {
     h ^= str.charCodeAt(i);
     h = Math.imul(h, 0x01000193);
@@ -209,8 +210,11 @@ export function hashSeed(str) {
   return h >>> 0;
 }
 
+// Sabit toxum: dəyişsə, günün fiqurları versiyalar arasında fərqlənər və liderbord ədalətsiz olar
+const DAILY_SEED = 0xcfe242da;
+
 export function dailySeed(key) {
-  return hashSeed('prizma:daily:v1:' + key);
+  return hashSeed(key, DAILY_SEED);
 }
 
 export class SequenceGenerator {

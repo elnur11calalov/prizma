@@ -28,7 +28,7 @@ jobs:
       - name: Versiya möhürü
         run: |
           SHORT="${GITHUB_SHA::8}"
-          sed -i -E "s/const CACHE = 'prizma-[^']*';/const CACHE = 'prizma-${SHORT}';/" www/sw.js
+          sed -i -E "s/const CACHE = 'kuboland-[^']*';/const CACHE = 'kuboland-${SHORT}';/" www/sw.js
           grep -n "const CACHE" www/sw.js
           printf '{"sha":"%s","built":"%s"}\n' "$GITHUB_SHA" "$(date -u +%FT%TZ)" > www/version.json
       - uses: actions/configure-pages@v5

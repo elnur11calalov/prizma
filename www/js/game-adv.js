@@ -12,7 +12,7 @@ import { t } from './i18n.js';
 import { storage } from './storage.js';
 import { analytics } from './services/analytics.js';
 
-export const ADV_SAVE_KEY = 'prizma.save.adv.v1';
+export const ADV_SAVE_KEY = 'kuboland.save.adv.v1';
 // Xilasetmə qiymətləri (kristal)
 export const ADV_PRICES = { moves: 120, moves2: 200, jam: 100, bomb: 150 };
 export const EXTRA_MOVES = 5;

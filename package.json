@@ -14,7 +14,7 @@
     "ios": "npx cap sync ios && npx cap open ios",
     "apk": "npx cap sync android && cd android && ./gradlew assembleDebug",
     "vendor": "esbuild tools/firebase-entry.js --bundle --format=esm --minify --target=es2020 --legal-comments=eof --outfile=www/vendor/firebase.js",
-    "test:rules": "npx --yes firebase-tools@15 emulators:exec --only firestore --project demo-prizma \"node --test tests/rules/*.test.mjs\"",
+    "test:rules": "npx --yes firebase-tools@15 emulators:exec --only firestore --project demo-kuboland \"node --test tests/rules/*.test.mjs\"",
     "emulators": "npx --yes firebase-tools@15 emulators:start --only auth,firestore --project block-puzzle-claude",
     "test:e2e": "npx --yes firebase-tools@15 emulators:exec --only auth,firestore --project block-puzzle-claude \"node tests/e2e/sync.e2e.mjs\""
   },

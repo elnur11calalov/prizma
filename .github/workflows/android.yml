@@ -66,8 +66,8 @@ jobs:
           KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
           if [ -n "$KS" ]; then
-            echo "$KS" | base64 -d > "$RUNNER_TEMP/prizma.jks"
-            echo "PRIZMA_KEYSTORE=$RUNNER_TEMP/prizma.jks" >> "$GITHUB_ENV"
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/kuboland.jks"
+            echo "KUBOLAND_KEYSTORE=$RUNNER_TEMP/kuboland.jks" >> "$GITHUB_ENV"
           else
             echo "::warning::ANDROID_KEYSTORE_BASE64 secret-i yoxdur — APK test açarı ilə imzalanır"
           fi
@@ -76,16 +76,16 @@ jobs:
       - name: Versiya
         run: |
           VN=$(node -e "import('./www/js/config.js').then(m=>console.log(m.VERSION))")
-          echo "PRIZMA_VERSION_NAME=$VN" >> "$GITHUB_ENV"
-          echo "PRIZMA_VERSION_CODE=$((100 + ${{ github.run_number }}))" >> "$GITHUB_ENV"
+          echo "KUBOLAND_VERSION_NAME=$VN" >> "$GITHUB_ENV"
+          echo "KUBOLAND_VERSION_CODE=$((100 + ${{ github.run_number }}))" >> "$GITHUB_ENV"
           echo "Versiya: $VN ($((100 + ${{ github.run_number }})))"
 
       - name: APK yığ
         working-directory: android
         env:
-          PRIZMA_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          PRIZMA_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          PRIZMA_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KUBOLAND_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KUBOLAND_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KUBOLAND_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
@@ -101,22 +101,22 @@ jobs:
 
       # Google Play üçün AAB (yalnız əsl imza açarı ilə — debug açarı ilə Play qəbul etmir)
       - name: Play üçün AAB yığ
-        if: env.PRIZMA_KEYSTORE != ''
+        if: env.KUBOLAND_KEYSTORE != ''
         working-directory: android
         env:
-          PRIZMA_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          PRIZMA_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          PRIZMA_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KUBOLAND_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KUBOLAND_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KUBOLAND_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           ./gradlew bundleRelease --no-daemon --stacktrace
-          cp app/build/outputs/bundle/release/app-release.aab "../kuboland-${PRIZMA_VERSION_NAME}-${PRIZMA_VERSION_CODE}.aab"
+          cp app/build/outputs/bundle/release/app-release.aab "../kuboland-${KUBOLAND_VERSION_NAME}-${KUBOLAND_VERSION_CODE}.aab"
           ls -l ../kuboland-*.aab
           # Bu barmaq izi yükləmə açarının SHA-1-i ilə eyni olmalıdır
           keytool -printcert -jarfile ../kuboland-*.aab | grep -E "SHA1|SHA256" || true
           grep -E "versionCode|versionName|targetSdk|uses-permission|debuggable" app/build/intermediates/merged_manifests/release/*/AndroidManifest.xml || true
 
       - name: AAB-ni yüklə (artifact)
-        if: env.PRIZMA_KEYSTORE != ''
+        if: env.KUBOLAND_KEYSTORE != ''
         uses: actions/upload-artifact@v4
         with:
           name: kuboland-aab-play

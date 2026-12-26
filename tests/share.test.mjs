@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dailyNumber, challengeUrl, parseChallenge, cleanName, standingFrom, shareText, boardSnap } from '../www/js/share.js';
 
-const BASE = 'https://example.test/prizma/';
+const BASE = 'https://example.test/kuboland/';
 
 test('gündəlik çağırışın nömrəsi: 2026-12-01 = #1', () => {
   assert.equal(dailyNumber('2026-12-01'), 1);

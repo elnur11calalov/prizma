@@ -11,7 +11,7 @@ function pentaNote(base, step) {
 
 // ─── Səs paketləri: alət, gamma, yerləşdirmə səsi və fon musiqisi ───
 // sfxGain / musicGain: paketlər arası həcm balansı (OfflineAudioContext ilə ölçülüb,
-// hədəf — Prizma paketinin səviyyəsi)
+// hədəf — Kuboland paketinin səviyyəsi)
 // inst: bell | glass | box | marimba | chip | koto | fm | saw
 // place: thud | tink | tick | wood | blip | taiko | warp | kick
 // Hər paketin öz "imzası" var (eyni səslənməsinlər — tools: scratch simil ölçüsü):

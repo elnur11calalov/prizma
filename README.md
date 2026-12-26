@@ -90,7 +90,7 @@ Fiqurları taxtaya sürüşdür, sıraları və sütunları doldur — partlası
   Kosmos, Kral qızılı — hamısı prosedural çəkilir (fayl yoxdur), bir dəfə keşlənir
 - **9 xətt təmizləmə effekti** (`effects.js`): Klassik, Konfeti, Qabarcıqlar, Ləçəklər, Piksellər, Ürəklər,
   Alov, Ulduz tozu, Fişəng — 5 yeni hissəcik növü (ürək, alov, qabarcıq, ləçək, piksel)
-- **8 səs paketi**: Prizma, Kristal, Musiqi qutusu (vals), Tropik (marimba), Arkada 8-bit, Zen (koto + taiko),
+- **8 səs paketi**: Kuboland, Kristal, Musiqi qutusu (vals), Tropik (marimba), Arkada 8-bit, Zen (koto + taiko),
   Kosmos (FM sintez), Retro dalğa — hər paketin öz aləti, gamması, yerləşdirmə səsi, təmizləmə naxışı,
   parıltı/zərbə səsi, seriya səsi və **fon musiqisi** var (paketlər bir-birinə bənzəməsin — spektr ölçüsü ilə yoxlanıb);
   hamısı Web Audio ilə sintez olunur; paketlər arası həcm OfflineAudioContext ilə ölçülüb balanslaşdırılıb
@@ -100,7 +100,7 @@ Fiqurları taxtaya sürüşdür, sıraları və sütunları doldur — partlası
 - Fasilə menyusunda **Qrafika** — oyun zamanı görünüşü (temanı) dəyişmək
 
 ### Səyahət (səviyyələr xəritəsi)
-- **8 dünya × 15 səviyyə = 120 səviyyə**, hər dünyanın öz teması: Prizma vadisi, Mirvari sahili, Buz zirvəsi,
+- **8 dünya × 15 səviyyə = 120 səviyyə**, hər dünyanın öz teması: Kuboland vadisi, Mirvari sahili, Buz zirvəsi,
   Sakura bağı, Neon şəhər, Vulkan, Şimal işığı, Qalaktika; 5 və 10-cu səviyyələr **çətin**, 15-ci **boss**
 - **Hədəflər:** xal, xətt, rəngli **kristal** (bəzi fiqurlar kristalla gəlir), **buz** (2 zərbə: çatlayır → sınır),
   **daş**, geri sayan **bomba** (sıfıra çatmamış xəttini təmizlə); boss səviyyələrində 2-3 hədəf birlikdə

@@ -5,8 +5,8 @@ import { describeAuthError } from '../auth-errors.js';
 import { storage } from '../storage.js';
 import { VERSION } from '../config.js';
 
-const REDIRECT_FLAG = 'prizma.authRedirect';
-const DIAG_KEY = 'prizma.authDiag';
+const REDIRECT_FLAG = 'kuboland.authRedirect';
+const DIAG_KEY = 'kuboland.authDiag';
 
 // Giriş xətası: dəqiq mərhələ, kod, mesaj və məsləhət (auth-errors.js)
 export class AuthError extends Error {
@@ -24,12 +24,12 @@ function fail(raw, stage) {
   return new AuthError(describeAuthError(raw, stage), raw);
 }
 
-// Son xətanı yadda saxla və loga yaz (Android: adb logcat-da "PrizmaAuth" ilə görünür)
+// Son xətanı yadda saxla və loga yaz (Android: adb logcat-da "KubolandAuth" ilə görünür)
 export function recordAuthError(err) {
   const d = err && err.diag;
   if (!d || d.kind === 'cancelled') return;
   const entry = { ...d, time: new Date().toISOString(), app: VERSION, platform: isNative() ? 'android/ios' : 'web' };
-  console.error('[PrizmaAuth] ' + JSON.stringify(entry));
+  console.error('[KubolandAuth] ' + JSON.stringify(entry));
   storage.set(DIAG_KEY, entry);
 }
 
@@ -109,10 +109,10 @@ class AuthService {
   // seçimi çıxmır, əvvəlki hesab avtomatik seçilir. Alınmasa və ya cavab gəlməsə, giriş davam edir.
   async _forgetGoogle() {
     try {
-      const P = nativePlugin('PrizmaGoogle');
+      const P = nativePlugin('KubolandGoogle');
       if (P && P.forget) await Promise.race([P.forget(), new Promise((res) => setTimeout(res, 3000))]);
     } catch (e) {
-      console.warn('[PrizmaAuth] forget: ' + String(e && e.message));
+      console.warn('[KubolandAuth] forget: ' + String(e && e.message));
     }
   }
 
@@ -135,7 +135,7 @@ class AuthService {
     } catch (e1) {
       const first = fail(e1, 'native');
       if (first.kind === 'cancelled') throw first;
-      console.warn('[PrizmaAuth] Credential Manager alınmadı, klassik Google Sign-In yoxlanılır: ' + first.diag.code + ' · ' + first.diag.message);
+      console.warn('[KubolandAuth] Credential Manager alınmadı, klassik Google Sign-In yoxlanılır: ' + first.diag.code + ' · ' + first.diag.message);
       if (pick) await this._forgetGoogle();
       try {
         res = await FA.signInWithGoogle({ useCredentialManager: false });

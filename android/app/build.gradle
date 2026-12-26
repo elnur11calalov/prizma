@@ -1,9 +1,9 @@
 apply plugin: 'com.android.application'
 
 // İmza açarı mühit dəyişənlərindən oxunur (CI-da GitHub Secrets) — repoya heç vaxt düşmür.
-// PRIZMA_KEYSTORE, PRIZMA_KEYSTORE_PASSWORD, PRIZMA_KEY_ALIAS, PRIZMA_KEY_PASSWORD
-def prizmaKeystore = System.getenv('PRIZMA_KEYSTORE')
-def hasPrizmaKey = prizmaKeystore && file(prizmaKeystore).exists()
+// KUBOLAND_KEYSTORE, KUBOLAND_KEYSTORE_PASSWORD, KUBOLAND_KEY_ALIAS, KUBOLAND_KEY_PASSWORD
+def kubolandKeystore = System.getenv('KUBOLAND_KEYSTORE')
+def hasKubolandKey = kubolandKeystore && file(kubolandKeystore).exists()
 
 android {
     namespace = "az.prizma.blockpuzzle"
@@ -14,8 +14,8 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Versiya CI-dan gəlir: versionCode — hər yığmada artan nömrə (Play hər yükləmədə daha böyüyünü
         // tələb edir), versionName — www/js/config.js-dəki VERSION. Lokal yığmada 1 / "dev".
-        versionCode((System.getenv('PRIZMA_VERSION_CODE') ?: '1') as int)
-        versionName(System.getenv('PRIZMA_VERSION_NAME') ?: 'dev')
+        versionCode((System.getenv('KUBOLAND_VERSION_CODE') ?: '1') as int)
+        versionName(System.getenv('KUBOLAND_VERSION_NAME') ?: 'dev')
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -24,22 +24,22 @@ android {
         }
     }
     signingConfigs {
-        if (hasPrizmaKey) {
-            prizma {
-                storeFile file(prizmaKeystore)
-                storePassword System.getenv('PRIZMA_KEYSTORE_PASSWORD')
-                keyAlias System.getenv('PRIZMA_KEY_ALIAS')
-                keyPassword System.getenv('PRIZMA_KEY_PASSWORD')
+        if (hasKubolandKey) {
+            kuboland {
+                storeFile file(kubolandKeystore)
+                storePassword System.getenv('KUBOLAND_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KUBOLAND_KEY_ALIAS')
+                keyPassword System.getenv('KUBOLAND_KEY_PASSWORD')
             }
         }
     }
     buildTypes {
         debug {
             // Google girişi sabit SHA-1 tələb edir: CI-da öz açarımızla imzalanır
-            if (hasPrizmaKey) signingConfig signingConfigs.prizma
+            if (hasKubolandKey) signingConfig signingConfigs.kuboland
         }
         release {
-            if (hasPrizmaKey) signingConfig signingConfigs.prizma
+            if (hasKubolandKey) signingConfig signingConfigs.kuboland
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

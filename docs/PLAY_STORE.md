@@ -20,8 +20,8 @@ hesab sahibi özü edir.
 | Reklam yerləri | oyun sonu (davam et, x2 kristal), gündəlik hədiyyə x2, Səyahət (+5 gediş), pulsuz gücləndirici | ✅ |
 | Tam ekran reklam | yalnız oyunlar arası; ilk 5 oyunda yox; hər 3 oyundan biri; ən azı 3 dəq ara | ✅ |
 | Ayarlar → "Məxfilik seçimləri" (Avropa üçün) və "Məxfilik siyasəti" keçidi | `ui.js` | ✅ |
-| Məxfilik siyasəti (4 dil) | https://elnur11calalov.github.io/prizma/privacy.html | ✅ |
-| Hesabın silinməsi səhifəsi (4 dil) | https://elnur11calalov.github.io/prizma/delete-account.html | ✅ |
+| Məxfilik siyasəti (4 dil) | https://elnur11calalov.github.io/kuboland/privacy.html | ✅ |
+| Hesabın silinməsi səhifəsi (4 dil) | https://elnur11calalov.github.io/kuboland/delete-account.html | ✅ |
 | İmzalı **AAB** (Play üçün) | GitHub → Actions → Android APK → artefakt `kuboland-aab-play` | ✅ (imza açarı secret-i olanda) |
 | Avtomatik versiya | `versionName` = `config.js` VERSION, `versionCode` = 100 + yığma nömrəsi | ✅ |
 
@@ -29,9 +29,8 @@ Vebdə reklam yoxdur (AdMob yalnız mobil tətbiqdə işləyir) — veb versiya 
 
 Səhifələri dəyişmək: `tools/gen-legal.py` faylındakı mətni dəyiş → `python3 tools/gen-legal.py www`.
 
-> Repozitoriya 2026-12-07-də `Block-Blast-Claude` → `prizma` adlandırıldı (başqa oyunun adı URL-də
-> olmasın). Köhnə `…/Block-Blast-Claude/` ünvanı artıq açılmır: Play Console-a, AdMob-a və ya başqa
-> yerə köhnə ünvan yazılıbsa, yenisi (`…/prizma/…`) ilə əvəz et.
+> Repozitoriya və sayt 2026-12-27-də `kuboland` adlandırıldı. Saytın əvvəlki ünvanları açılmır (GitHub Pages
+> yönləndirmir): Play Console-a, AdMob-a və ya başqa yerə köhnə ünvan yazılıbsa, yenisi (`…/kuboland/…`) ilə əvəz et.
 
 ---
 
@@ -49,12 +48,12 @@ Səhifələri dəyişmək: `tools/gen-legal.py` faylındakı mətni dəyiş → 
    biri köhnə versiyalar üçün). Üçünün də SHA-1 və SHA-256-sını (cəmi 6 kod) Firebase → Project settings →
    Your apps → Add fingerprint ilə əlavə et, yoxsa Play-dən yüklənən tətbiqdə Google girişi işləməz.
    Yükləmə açarının kodları (`F4:02:2C:54…`, `21:E2:9C:6F…`) da orada qalır.
-   > İmza açarının (`prizma-upload.jks`) və şifrələrinin **ayrıca nüsxəsini saxla**: GitHub Secrets-ə yazılan
+   > İmza açarının (`.jks` faylı) və şifrələrinin **ayrıca nüsxəsini saxla**: GitHub Secrets-ə yazılan
    > dəyəri geri oxumaq olmur. Yığma iş axınını (`android.yml`) silib yenidən yaratma və başqa repoya
    > köçürəndə `versionCode`-u yoxla — nömrə sıfırdan başlayar, Play isə yalnız daha böyüyünü qəbul edir.
 5. **AAB yüklə:** GitHub → Actions → "Android APK" → son uğurlu yığma → `kuboland-aab-play`
    artefaktı → içindəki `.aab` faylını Console → Testing → Closed testing → Create release.
-   Yalnız **1.10.3 (129)** və daha yeni yığmalar yararlıdır: əvvəlkilər köhnə açarla imzalanıb.
+   Yalnız **1.10.7** və daha yeni yığmaları yüklə: əvvəlkilərdə oyunun köhnə adı və ya saytın köhnə ünvanı var.
 
 ### Data safety (Məlumat təhlükəsizliyi) formu — cavablar
 
@@ -81,8 +80,8 @@ Səhifələri dəyişmək: `tools/gen-legal.py` faylındakı mətni dəyiş → 
   xüsusi reklam məhdudiyyətləri tətbiq olunur — tövsiyə olunmur.
 - **Content rating (IARC):** zorakılıq yox, qumar yox (oyun valyutası real pula satılmır),
   istifadəçilər arası ünsiyyət yox (yalnız ad liderbordda görünür) → adətən "Everyone / 3+".
-- **Account deletion:** URL — `https://elnur11calalov.github.io/prizma/delete-account.html`
-- **Privacy policy:** URL — `https://elnur11calalov.github.io/prizma/privacy.html`
+- **Account deletion:** URL — `https://elnur11calalov.github.io/kuboland/delete-account.html`
+- **Privacy policy:** URL — `https://elnur11calalov.github.io/kuboland/privacy.html`
 
 ### Mağaza materialları
 

@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 //  Dostunu dəvət et
 //
-//  Dəvət olunan:  ?friend=KOD linki → bu cihazda yadda saxlanır (prizma.invite.v1)
+//  Dəvət olunan:  ?friend=KOD linki → bu cihazda yadda saxlanır (kuboland.invite.v1)
 //                 → INVITE_GAMES oyun → INVITE_GIFT hədiyyə (Google hesabı lazım deyil)
 //                 → Google ilə daxil olanda referrals/{öz uid} = { by, code, at } yazılır
 //                   və dəvət edən dostlar siyahısına əlavə olunur

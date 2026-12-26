@@ -18,7 +18,7 @@ import { reminders } from './services/reminders.js';
 import { boardSnap, DAILY_SHOT_KEY } from './share.js';
 
 const rand = (a, b) => a + Math.random() * (b - a);
-const DAILY_SAVE_KEY = 'prizma.save.daily.v1';
+const DAILY_SAVE_KEY = 'kuboland.save.daily.v1';
 const DAILY_BONUS = 60;
 const DAILY_BONUS_XP = 100;
 

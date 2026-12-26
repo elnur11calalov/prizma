@@ -31,7 +31,7 @@ jobs:
           java-version: 21
       - run: npm ci
       - name: Qayda testləri (emulyator)
-        run: npx --yes firebase-tools@15 emulators:exec --only firestore --project demo-prizma "node --test tests/rules/*.test.mjs"
+        run: npx --yes firebase-tools@15 emulators:exec --only firestore --project demo-kuboland "node --test tests/rules/*.test.mjs"
 
   e2e:
     runs-on: ubuntu-latest

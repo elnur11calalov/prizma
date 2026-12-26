@@ -16,7 +16,7 @@ before(async () => {
   setLogLevel('error');
   const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080').split(':');
   env = await initializeTestEnvironment({
-    projectId: 'demo-prizma',
+    projectId: 'demo-kuboland',
     firestore: { rules: readFileSync(new URL('../../firebase/firestore.rules', import.meta.url), 'utf8'), host, port: Number(port) },
   });
 });

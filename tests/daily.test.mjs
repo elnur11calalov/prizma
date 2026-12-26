@@ -39,3 +39,10 @@ test('gündəlik açar UTC-dir və hash sabitdir', () => {
   assert.equal(hashSeed('abc'), hashSeed('abc'));
   assert.notEqual(hashSeed('abc'), hashSeed('abd'));
 });
+
+test('toxumlar sabitdir: günün fiqurları və səviyyələr versiyalar arasında dəyişmir', async () => {
+  const { getLevel } = await import('../www/js/levels.js');
+  assert.equal(dailySeed('2026-12-22'), 3639123823);
+  assert.equal(getLevel(1).seed, 1916499137);
+  assert.equal(getLevel(120).seed, 1543835963);
+});

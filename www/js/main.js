@@ -29,7 +29,7 @@ const DEV_HOST = /^(localhost|127\.0\.0\.1|\[::1\])$|\.localhost$|\.test$/.test(
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 // ?emu=1 — e2e testi (Firebase emulyatoru, tətbiq təqlid olunur); real APK-da ünvan sətri yoxdur
 const EMU = new URLSearchParams(location.search).has('emu');
-if (DEV_HOST && (!NATIVE || EMU)) window.__prizma = { game, ui, progress };
+if (DEV_HOST && (!NATIVE || EMU)) window.__kuboland = { game, ui, progress };
 
 // ─── Ayarlar ───
 const S = progress.settings;

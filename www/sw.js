@@ -1,7 +1,7 @@
 // Service Worker — oyunu tam oflayn işlədir
 // Keşin adı hər veb yerləşdirməsində avtomatik dəyişir (pages.yml commit SHA-sını yazır) —
 // köhnə versiyanın faylları brauzerdə qalmır
-const CACHE = 'prizma-v1.4.0';
+const CACHE = 'kuboland-v1.10.7';
 const ASSETS = [
   './',
   'index.html',

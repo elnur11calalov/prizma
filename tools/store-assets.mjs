@@ -40,7 +40,7 @@ const URL0 = `http://localhost:${server.address().port}/`;
 
 // Səhifədə işləyir: acgöz avtomatik oyunçu — ən çox xətt, sonra ən yığcam yer
 function autoplay({ moves, minFill, stopOnLines }) {
-  const { game } = window.__prizma;
+  const { game } = window.__kuboland;
   const fits = () => {
     const r = [];
     const c = [];
@@ -101,10 +101,10 @@ async function openGame(lang, seed) {
   await page.goto(URL0);
   // bildiriş lövhələri ekranı örtməsin
   await page.addStyleTag({ content: '#toasts,#liveRecord,#achBanners{display:none!important}' });
-  await page.waitForFunction(() => window.__prizma && !document.querySelector('#app').classList.contains('booting'));
+  await page.waitForFunction(() => window.__kuboland && !document.querySelector('#app').classList.contains('booting'));
   await page.evaluate(
     async ({ lang }) => {
-      const { ui, progress } = window.__prizma;
+      const { ui, progress } = window.__kuboland;
       ui.handlers.setting('lang', lang);
       progress.setTutorialDone();
       progress.addCoins(40000);
@@ -118,17 +118,17 @@ async function openGame(lang, seed) {
   return { ctx, page };
 }
 
-const theme = (page, id) => page.evaluate((t) => window.__prizma.progress.setTheme(t), id);
+const theme = (page, id) => page.evaluate((t) => window.__kuboland.progress.setTheme(t), id);
 const shoot = async (page) => (await page.screenshot({ type: 'png' })).toString('base64');
 
 // Hər biri ayrıca səhifədə — bir-birinə təsir etməsin
 const SCENES = [
-  { seed: 11, run: async (p) => { await p.evaluate(() => window.__prizma.ui.handlers.play()); await p.waitForTimeout(500); await p.evaluate(autoplay, { moves: 45, minFill: 30, stopOnLines: 2 }); await p.waitForTimeout(620); } },
-  { seed: 5, run: async (p) => { await p.evaluate(() => window.__prizma.ui.openJourney()); await p.waitForTimeout(1200); } },
-  { seed: 7, run: async (p) => { await p.evaluate(() => window.__prizma.ui.handlers.playAdv(75)); await p.waitForTimeout(1500); await p.evaluate(autoplay, { moves: 3, minFill: 24, stopOnLines: 0 }); await p.waitForTimeout(1600); } },
-  { seed: 9, run: async (p) => { await theme(p, 'galaxy'); await p.evaluate(() => window.__prizma.ui.openThemes('theme')); await p.waitForTimeout(1200); } },
-  { seed: 3, run: async (p) => { await p.evaluate(() => window.__prizma.ui.openMissions('daily')); await p.waitForTimeout(900); } },
-  { seed: 21, run: async (p) => { await theme(p, 'lava'); await p.evaluate(() => window.__prizma.ui.handlers.play()); await p.waitForTimeout(500); await p.evaluate(autoplay, { moves: 40, minFill: 36, stopOnLines: 0 }); await p.waitForTimeout(1500); } },
+  { seed: 11, run: async (p) => { await p.evaluate(() => window.__kuboland.ui.handlers.play()); await p.waitForTimeout(500); await p.evaluate(autoplay, { moves: 45, minFill: 30, stopOnLines: 2 }); await p.waitForTimeout(620); } },
+  { seed: 5, run: async (p) => { await p.evaluate(() => window.__kuboland.ui.openJourney()); await p.waitForTimeout(1200); } },
+  { seed: 7, run: async (p) => { await p.evaluate(() => window.__kuboland.ui.handlers.playAdv(75)); await p.waitForTimeout(1500); await p.evaluate(autoplay, { moves: 3, minFill: 24, stopOnLines: 0 }); await p.waitForTimeout(1600); } },
+  { seed: 9, run: async (p) => { await theme(p, 'galaxy'); await p.evaluate(() => window.__kuboland.ui.openThemes('theme')); await p.waitForTimeout(1200); } },
+  { seed: 3, run: async (p) => { await p.evaluate(() => window.__kuboland.ui.openMissions('daily')); await p.waitForTimeout(900); } },
+  { seed: 21, run: async (p) => { await theme(p, 'lava'); await p.evaluate(() => window.__kuboland.ui.handlers.play()); await p.waitForTimeout(500); await p.evaluate(autoplay, { moves: 40, minFill: 36, stopOnLines: 0 }); await p.waitForTimeout(1500); } },
 ];
 
 const font = (n) => `data:font/woff2;base64,${fs.readFileSync(path.join(WWW, 'fonts', `nunito-${n}-wght-normal.woff2`)).toString('base64')}`;
