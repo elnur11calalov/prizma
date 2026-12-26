@@ -1,4 +1,4 @@
-/* ───────────────────────── PRİZMA — üslublar ───────────────────────── */
+/* ───────────────────────── KUBOLAND — üslublar ───────────────────────── */
 @font-face {
   font-family: 'Nunito';
   font-style: normal;
@@ -716,7 +716,7 @@ svg {
 .logo-title {
   margin: -0.2em 0 0;
   font-weight: 1000;
-  font-size: clamp(54px, 17vw, 92px);
+  font-size: clamp(40px, 13.2vw, 72px);
   letter-spacing: 2px;
   line-height: 1;
   position: relative;
@@ -1008,7 +1008,7 @@ svg {
 #home.fit1 .logo-gems i:nth-child(3),
 #home.fit1 .logo-gems i:nth-child(4) { top: 35px; }
 #home.fit1 .logo-gems i::after { left: 5px; top: 5px; width: 6px; height: 6px; }
-#home.fit1 .logo-title { font-size: clamp(48px, 14.5vw, 76px); }
+#home.fit1 .logo-title { font-size: clamp(38px, 12.4vw, 64px); }
 #home.fit1 .home-best { margin-top: 10px; padding: 6px 14px; }
 #home.fit1 .home-missions { margin-top: 10px; }
 #home.fit1 .home-play { gap: 10px; padding-top: 12px; }
@@ -1020,7 +1020,7 @@ svg {
 #home.fit2 .logo-gems i:nth-child(4) { left: 28px; }
 #home.fit2 .logo-gems i:nth-child(3),
 #home.fit2 .logo-gems i:nth-child(4) { top: 28px; }
-#home.fit2 .logo-title { font-size: clamp(44px, 12.5vw, 64px); }
+#home.fit2 .logo-title { font-size: clamp(36px, 11.4vw, 56px); }
 #home.fit2 .logo-sub { margin-top: 2px; font-size: 13px; }
 #home.fit2 .btn-play { height: 62px; font-size: 25px; }
 #home.fit2 .btn-play svg { width: 26px; height: 26px; }
@@ -1032,7 +1032,9 @@ svg {
 #home.fit3 .home-missions { padding: 8px 12px 4px; }
 #home.fit3 .hm-head { margin-bottom: 2px; }
 #home.fit3 .hm-row { padding: 2px 0; }
+/* Kub ikonu gizlənəndə ad hədiyyə düyməsi ilə eyni sətrə qalxır — 320 px-də də bir-birinə dəyməsin */
 #home.fit3 .logo-gems { display: none; }
+#home.fit3 .logo-title { font-size: clamp(28px, 9.6vw, 48px); }
 #home.fit3 .bd-txt small { display: none; }
 
 #home.fit4 .home-missions .hm-row { display: none; }
@@ -1870,7 +1872,7 @@ svg {
 .splash-logo {
   font-family: var(--font);
   font-weight: 1000;
-  font-size: 54px;
+  font-size: 44px;
   letter-spacing: 3px;
   color: #fff;
   text-shadow: 0 0 30px rgba(180, 120, 255, 0.8);
@@ -3673,6 +3675,7 @@ svg {
   display: none;
 }
 #home.fit2 .gift-fab { width: 48px; height: 48px; padding: 11px; border-radius: 16px; }
+#home.fit3 .gift-fab { width: 40px; height: 40px; padding: 9px; border-radius: 14px; margin-right: -6px; }
 
 /* ───────── Gündəlik çağırış: gündə 1 cəhd ───────── */
 .btn-daily.done {

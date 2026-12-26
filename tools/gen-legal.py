@@ -4,11 +4,11 @@ import html, pathlib, sys
 OUT = pathlib.Path(sys.argv[1])
 DATE = {'az': '23 dekabr 2026', 'en': 'December 23, 2026', 'tr': '23 Aralık 2026', 'ru': '23 декабря 2026'}
 # Mağazadakı adlarla eyni olmalıdır (docs/PLAY_STORE.md, bölmə 4)
-APP = {'az': 'Prizma: Blok Partlatma Oyunu', 'en': 'Prizma: Block Puzzle', 'tr': 'Prizma: Blok Patlatma Oyunu', 'ru': 'Призма: Блок Пазл и Кубики'}
+APP = {'az': 'Kuboland: Blok Partlatma', 'en': 'Kuboland: Block Puzzle', 'tr': 'Kuboland: Blok Patlatma Oyunu', 'ru': 'Kuboland: Блок Пазл и Кубики'}
 
 PRIVACY = {
 'az': ('Məxfilik siyasəti', 'Qüvvəyə minmə tarixi', [
- ('Ümumi', ['Bu siyasət “Prizma: Blok Partlatma Oyunu” oyununa (Android tətbiqi və veb versiya) aiddir və hansı məlumatların toplandığını, necə istifadə olunduğunu və necə silinə biləcəyini izah edir.']),
+ ('Ümumi', ['Bu siyasət “Kuboland: Blok Partlatma” oyununa (Android tətbiqi və veb versiya) aiddir və hansı məlumatların toplandığını, necə istifadə olunduğunu və necə silinə biləcəyini izah edir.']),
  ('Hesabsız (qonaq) oyun', ['Qonaq rejimində irəliləyişiniz (xallar, kristallar, ayarlar) yalnız cihazınızda saxlanılır və bizə göndərilmir (aşağıdakı anonim statistika istisna olmaqla).']),
  ('Google ilə giriş (könüllü)', ['Daxil olsanız, Google Firebase Authentication vasitəsilə bu məlumatlar alınır: Google hesab identifikatoru, ad, e-poçt ünvanı və profil şəkli ünvanı.', 'Oyun irəliləyişiniz (kristallar, rekordlar, statistika, alınmış görünüşlər, tapşırıqlar, ayarlar) cihazlar arasında sinxron üçün Google Cloud Firestore-da saxlanılır.']),
  ('Anonim istifadə statistikası', ['Oyunu yaxşılaşdırmaq üçün Google Analytics for Firebase vasitəsilə anonim statistika toplanır: oyun hadisələri (oyun başladı/bitdi, xal, Səyahət səviyyəsinin nəticəsi, gücləndirici və paylaşım istifadəsi), cihaz növü, əməliyyat sistemi, dil, tətbiqin versiyası, təxmini ölkə və təsadüfi tətbiq identifikatoru. Adınız, e-poçtunuz və Google hesabınız göndərilmir; reklam fərdiləşdirməsi və Google signals söndürülüb.', 'Statistikanı istənilən vaxt Ayarlar → “Anonim statistika” ilə söndürə bilərsiniz.']),
@@ -23,7 +23,7 @@ PRIVACY = {
  ('Dəyişikliklər və əlaqə', ['Bu siyasət dəyişərsə, yenilənmiş versiya bu səhifədə dərc olunur.', 'Suallar üçün yazın: <a href="mailto:elnur1calalov@gmail.com">elnur1calalov@gmail.com</a>.']),
 ]),
 'en': ('Privacy Policy', 'Effective date', [
- ('Overview', ['This policy applies to the game “Prizma: Block Puzzle” (Android app and web version) and explains what data is collected, how it is used and how it can be deleted.']),
+ ('Overview', ['This policy applies to the game “Kuboland: Block Puzzle” (Android app and web version) and explains what data is collected, how it is used and how it can be deleted.']),
  ('Playing without an account (guest)', ['In guest mode your progress (scores, gems, settings) is stored only on your device and is not sent to us (except the anonymous statistics described below).']),
  ('Sign in with Google (optional)', ['If you sign in, the following is received via Google Firebase Authentication: your Google account identifier, name, email address and profile photo URL.', 'Your game progress (gems, records, statistics, purchased cosmetics, missions, settings) is stored in Google Cloud Firestore to sync it between devices.']),
  ('Anonymous usage statistics', ['To improve the game, anonymous statistics are collected with Google Analytics for Firebase: game events (game started/ended, score, Adventure level result, booster and share use), device type, operating system, language, app version, approximate country and a random app instance identifier. Your name, email and Google account are not sent; ad personalisation and Google signals are turned off.', 'You can turn statistics off at any time in Settings → “Anonymous statistics”.']),
@@ -38,7 +38,7 @@ PRIVACY = {
  ('Changes and contact', ['If this policy changes, the updated version will be published on this page.', 'For questions, write to: <a href="mailto:elnur1calalov@gmail.com">elnur1calalov@gmail.com</a>.']),
 ]),
 'tr': ('Gizlilik Politikası', 'Yürürlük tarihi', [
- ('Genel', ['Bu politika “Prizma: Blok Patlatma Oyunu” oyununa (Android uygulaması ve web sürümü) uygulanır; hangi verilerin toplandığını, nasıl kullanıldığını ve nasıl silinebileceğini açıklar.']),
+ ('Genel', ['Bu politika “Kuboland: Blok Patlatma Oyunu” oyununa (Android uygulaması ve web sürümü) uygulanır; hangi verilerin toplandığını, nasıl kullanıldığını ve nasıl silinebileceğini açıklar.']),
  ('Hesapsız (misafir) oyun', ['Misafir modunda ilerlemeniz (puanlar, kristaller, ayarlar) yalnızca cihazınızda saklanır ve bize gönderilmez (aşağıdaki anonim istatistikler hariç).']),
  ('Google ile giriş (isteğe bağlı)', ['Giriş yaparsanız Google Firebase Authentication aracılığıyla şunlar alınır: Google hesap kimliği, ad, e-posta adresi ve profil fotoğrafı adresi.', 'Oyun ilerlemeniz (kristaller, rekorlar, istatistikler, satın alınan görünümler, görevler, ayarlar) cihazlar arası senkronizasyon için Google Cloud Firestore’da saklanır.']),
  ('Anonim kullanım istatistikleri', ['Oyunu geliştirmek için Google Analytics for Firebase ile anonim istatistikler toplanır: oyun olayları (oyun başladı/bitti, puan, Macera seviyesi sonucu, güçlendirici ve paylaşım kullanımı), cihaz türü, işletim sistemi, dil, uygulama sürümü, yaklaşık ülke ve rastgele bir uygulama kimliği. Adınız, e-postanız ve Google hesabınız gönderilmez; reklam kişiselleştirme ve Google signals kapalıdır.', 'İstatistikleri istediğiniz zaman Ayarlar → “Anonim istatistik” ile kapatabilirsiniz.']),
@@ -53,7 +53,7 @@ PRIVACY = {
  ('Değişiklikler ve iletişim', ['Bu politika değişirse güncel sürüm bu sayfada yayımlanır.', 'Sorularınız için yazın: <a href="mailto:elnur1calalov@gmail.com">elnur1calalov@gmail.com</a>.']),
 ]),
 'ru': ('Политика конфиденциальности', 'Дата вступления в силу', [
- ('Общие положения', ['Эта политика относится к игре «Призма: Блок Пазл и Кубики» (приложение для Android и веб-версия) и объясняет, какие данные собираются, как они используются и как их можно удалить.']),
+ ('Общие положения', ['Эта политика относится к игре «Kuboland: Блок Пазл и Кубики» (приложение для Android и веб-версия) и объясняет, какие данные собираются, как они используются и как их можно удалить.']),
  ('Игра без аккаунта (гость)', ['В гостевом режиме ваш прогресс (очки, кристаллы, настройки) хранится только на вашем устройстве и нам не передаётся (кроме анонимной статистики, описанной ниже).']),
  ('Вход через Google (по желанию)', ['При входе через Google Firebase Authentication передаются: идентификатор аккаунта Google, имя, адрес электронной почты и адрес фото профиля.', 'Игровой прогресс (кристаллы, рекорды, статистика, купленные оформления, задания, настройки) хранится в Google Cloud Firestore для синхронизации между устройствами.']),
  ('Анонимная статистика использования', ['Чтобы улучшать игру, с помощью Google Analytics for Firebase собирается анонимная статистика: игровые события (начало/конец игры, счёт, результат уровня «Путешествия», использование бустеров и функции «Поделиться»), тип устройства, операционная система, язык, версия приложения, примерная страна и случайный идентификатор экземпляра приложения. Имя, почта и аккаунт Google не передаются; персонализация рекламы и Google signals отключены.', 'Статистику можно отключить в любой момент: Настройки → «Анонимная статистика».']),
@@ -114,12 +114,12 @@ def page(title_all, body_by_lang, fname):
     names = ''.join(f'<span data-l="{L}" lang="{L}">{html.escape(APP[L])}</span>' for L in APP)
     doc = f"""<!DOCTYPE html>
 <html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(title_all)} — Prizma</title><meta name="robots" content="index"><style>{CSS}</style></head>
+<title>{html.escape(title_all)} — Kuboland</title><meta name="robots" content="index"><style>{CSS}</style></head>
 <body><main>
 <div class="app"><i></i>{names}</div>
 <div class="langs" role="tablist"><button data-set="az">AZ</button><button data-set="en">EN</button><button data-set="tr">TR</button><button data-set="ru">RU</button></div>
 {chr(10).join(secs)}
-<footer><a href="privacy.html">Privacy</a> · <a href="delete-account.html">Account deletion</a> · <a href="./">Prizma</a></footer>
+<footer><a href="privacy.html">Privacy</a> · <a href="delete-account.html">Account deletion</a> · <a href="./">Kuboland</a></footer>
 </main>
 <script>
 (function(){{var q=new URLSearchParams(location.search).get('lang');var n=(navigator.language||'en').slice(0,2);var L=['az','en','tr','ru'];var cur=L.indexOf(q)>=0?q:(L.indexOf(n)>=0?n:'en');

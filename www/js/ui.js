@@ -433,7 +433,7 @@ export class UI {
       <div class="slot slot-gift"></div>
       <div class="logo">
         <div class="logo-gems"><i></i><i></i><i></i><i></i></div>
-        <h1 class="logo-title"><span class="lt-glow" aria-hidden="true">PRİZMA</span><span class="lt-text">PRİZMA</span></h1>
+        <h1 class="logo-title"><span class="lt-glow" aria-hidden="true">KUBOLAND</span><span class="lt-text">KUBOLAND</span></h1>
         <p class="logo-sub">${t('subtitle')}</p>
       </div>
       <div class="home-best">${ICON.crown}<span>${t('best')}</span><b id="homeBest"></b></div>
@@ -724,7 +724,7 @@ export class UI {
       } catch {
         /* şəkilsiz — yalnız mətn və link */
       }
-      const method = await shareContent({ text: shareText(info), blob, title: 'PRİZMA' });
+      const method = await shareContent({ text: shareText(info), blob, title: 'KUBOLAND' });
       analytics.track('share', { content_type: info.kind, method });
       if (method === 'copy') this.toast(t('sh_copied'), 'check');
     } finally {
@@ -1706,7 +1706,7 @@ export class UI {
       const lang = getLang();
       body.appendChild(el(`<a class="privacy-link" href="${PRIVACY_URL}?lang=${lang}" target="_blank" rel="noopener">${t('privacyPolicy')}</a>`));
       // Versiya · platforma (veb / tətbiq) · yığma nömrəsi — telefonda hansı versiyanın açıq olduğunu görmək üçün
-      const ver = el(`<p class="version">PRİZMA · ${t('version')} ${VERSION} · ${isNativeApp() ? t('platApp') : t('platWeb')}<span class="v-build"></span></p>`);
+      const ver = el(`<p class="version">KUBOLAND · ${t('version')} ${VERSION} · ${isNativeApp() ? t('platApp') : t('platWeb')}<span class="v-build"></span></p>`);
       body.appendChild(ver);
       buildId().then((b) => {
         if (b && ver.isConnected) $('.v-build', ver).textContent = ' · ' + b;

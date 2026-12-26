@@ -1,6 +1,6 @@
 # Mərhələ 5 — Google Play və reklam (bələdçi)
 
-Bu sənəd Prizma-nı Google Play-ə çıxarmaq üçün lazım olan hər şeyi bir yerdə toplayır.
+Bu sənəd Kuboland-ı Google Play-ə çıxarmaq üçün lazım olan hər şeyi bir yerdə toplayır.
 Kod tərəfi hazırdır (reklam, AAB, məxfilik səhifələri); aşağıdakı ✋ işarəli addımları
 hesab sahibi özü edir.
 
@@ -22,7 +22,7 @@ hesab sahibi özü edir.
 | Ayarlar → "Məxfilik seçimləri" (Avropa üçün) və "Məxfilik siyasəti" keçidi | `ui.js` | ✅ |
 | Məxfilik siyasəti (4 dil) | https://elnur11calalov.github.io/prizma/privacy.html | ✅ |
 | Hesabın silinməsi səhifəsi (4 dil) | https://elnur11calalov.github.io/prizma/delete-account.html | ✅ |
-| İmzalı **AAB** (Play üçün) | GitHub → Actions → Android APK → artefakt `prizma-aab-play` | ✅ (imza açarı secret-i olanda) |
+| İmzalı **AAB** (Play üçün) | GitHub → Actions → Android APK → artefakt `kuboland-aab-play` | ✅ (imza açarı secret-i olanda) |
 | Avtomatik versiya | `versionName` = `config.js` VERSION, `versionCode` = 100 + yığma nömrəsi | ✅ |
 
 Vebdə reklam yoxdur (AdMob yalnız mobil tətbiqdə işləyir) — veb versiya reklamsız qalır.
@@ -42,7 +42,7 @@ Səhifələri dəyişmək: `tools/gen-legal.py` faylındakı mətni dəyiş → 
 2. **Yeni şəxsi hesablar üçün qapalı test:** istehsala (hamıya) çıxmazdan əvvəl ən azı **12 testçi
    14 gün ardıcıl** qapalı testdə olmalıdır. Testçilərin Gmail ünvanlarını siyahıya əlavə et, onlara
    test linkini göndər.
-3. **Tətbiq yarat:** əsas dil — English (en-US), ad — "Prizma: Block Puzzle", növ — Oyun, Pulsuz. Azərbaycan, türk
+3. **Tətbiq yarat:** əsas dil — English (en-US), ad — "Kuboland: Block Puzzle", növ — Oyun, Pulsuz. Azərbaycan, türk
    və rus adları mağaza səhifəsinin tərcümələrində yazılır (bölmə 4).
 4. **Play App Signing:** Google-un tövsiyəsi ilə açıq qalır. Bizim açar (GitHub Secrets) **yükləmə
    açarı** olur. Google tətbiqi "kvanta davamlı" imzada **üç** öz açarı ilə imzalayır (ikisi Android 17+,
@@ -52,7 +52,7 @@ Səhifələri dəyişmək: `tools/gen-legal.py` faylındakı mətni dəyiş → 
    > İmza açarının (`prizma-upload.jks`) və şifrələrinin **ayrıca nüsxəsini saxla**: GitHub Secrets-ə yazılan
    > dəyəri geri oxumaq olmur. Yığma iş axınını (`android.yml`) silib yenidən yaratma və başqa repoya
    > köçürəndə `versionCode`-u yoxla — nömrə sıfırdan başlayar, Play isə yalnız daha böyüyünü qəbul edir.
-5. **AAB yüklə:** GitHub → Actions → "Android APK" → son uğurlu yığma → `prizma-aab-play`
+5. **AAB yüklə:** GitHub → Actions → "Android APK" → son uğurlu yığma → `kuboland-aab-play`
    artefaktı → içindəki `.aab` faylını Console → Testing → Closed testing → Create release.
    Yalnız **1.10.3 (129)** və daha yeni yığmalar yararlıdır: əvvəlkilər köhnə açarla imzalanıb.
 
@@ -101,13 +101,13 @@ Dillər: `az`, `en`, `tr`, `ru` — Console-da hər dilin öz mağaza səhifəsi
 ## 3. ✋ AdMob
 
 1. <https://admob.google.com> → hesab yarat (eyni Google hesabı), ödəniş və vergi məlumatları.
-2. **Apps → Add app → Android**. Tətbiq hələ Play-də deyilsə "No" seç; ad — "Prizma: Block Puzzle"
+2. **Apps → Add app → Android**. Tətbiq hələ Play-də deyilsə "No" seç; ad — "Kuboland: Block Puzzle"
    (mağazadakı ilə eyni). Play-də hamıya açılandan sonra App settings → App store details bölməsində bağla:
    AdMob yoxlaması (2–3 gün) yalnız onda başlayır, o vaxta qədər reklamlar məhduddur.
 3. Yaradılan **App ID**-ni (`ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY`) götür.
 4. **Ad units** yarat:
-   - **Rewarded** — ad: "prizma_rewarded";
-   - **Interstitial** — ad: "prizma_interstitial".
+   - **Rewarded** — ad: "kuboland_rewarded";
+   - **Interstitial** — ad: "kuboland_interstitial".
 5. Bu üç ID-ni Claude-a yaz (gizli deyil) və ya özün dəyiş:
    - `android/app/src/main/res/values/strings.xml` → `admob_app_id`;
    - `www/js/ads-config.js` → `android.rewarded`, `android.interstitial`, `testing: false`.
@@ -140,11 +140,11 @@ oyunların adını ("Block Blast" və s.) heç bir mətndə işlətmə.
 
 ### Azərbaycan dili
 
-**Ad (≤30):** Prizma: Blok Partlatma Oyunu
+**Ad (≤30):** Kuboland: Blok Partlatma
 **Qısa təsvir (≤80):** Blokları yerləşdir, xətləri partlat! İnternetsiz oynanılan blok puzzle oyunu.
 **Tam təsvir:**
 
-> Prizma — rahatladan və eyni zamanda düşündürən blok partlatma oyunudur. Rəngli kubları 8×8 taxtaya sürüşdür,
+> Kuboland — rahatladan və eyni zamanda düşündürən blok partlatma oyunudur. Rəngli kubları 8×8 taxtaya sürüşdür,
 > sıra və ya sütunu doldur — partlasın! Bir gedişdə bir neçə xətt və ardıcıl seriyalar böyük xal gətirir.
 >
 > Tapmaca və məntiq oyunlarını sevənlər üçün: qaydası sadədir, vaxt məhdudiyyəti yoxdur, hər gediş isə
@@ -163,11 +163,11 @@ oyunların adını ("Block Blast" və s.) heç bir mətndə işlətmə.
 
 ### English
 
-**Title:** Prizma: Block Puzzle
+**Title:** Kuboland: Block Puzzle
 **Short description:** Place blocks, blast lines and beat your record! A block puzzle game, offline.
 **Full description:**
 
-> Prizma is a relaxing yet clever block puzzle game. Drag colorful cubes onto the 8×8 board and fill a row or a
+> Kuboland is a relaxing yet clever block puzzle game. Drag colorful cubes onto the 8×8 board and fill a row or a
 > column to blast it! Multiple lines at once and combo streaks bring big scores.
 >
 > Made for fans of brain teasers and logic games: the rules are simple, there is no time limit, and every move
@@ -186,11 +186,11 @@ oyunların adını ("Block Blast" və s.) heç bir mətndə işlətmə.
 
 ### Türkçe
 
-**Başlık:** Prizma: Blok Patlatma Oyunu
+**Başlık:** Kuboland: Blok Patlatma Oyunu
 **Kısa açıklama:** Blokları yerleştir, satırları patlat! İnternetsiz oynanan blok bulmaca oyunu.
 **Tam açıklama:**
 
-> Prizma hem rahatlatan hem düşündüren bir blok patlatma oyunudur. Renkli küpleri 8×8 tahtaya sürükle, bir satır
+> Kuboland hem rahatlatan hem düşündüren bir blok patlatma oyunudur. Renkli küpleri 8×8 tahtaya sürükle, bir satır
 > veya sütunu doldur — patlasın! Aynı anda birkaç satır ve seriler büyük puan getirir.
 >
 > Bulmaca ve zeka oyunlarını sevenler için: kuralları basit, süre sınırı yok, her hamle düşündürür.
@@ -209,11 +209,11 @@ oyunların adını ("Block Blast" və s.) heç bir mətndə işlətmə.
 
 ### Русский
 
-**Название:** Призма: Блок Пазл и Кубики
+**Название:** Kuboland: Блок Пазл и Кубики
 **Краткое описание:** Ставь кубики, взрывай линии и бей рекорды! Блок пазл без интернета.
 **Полное описание:**
 
-> Призма — расслабляющий и умный блок пазл. Перетаскивай цветные кубики на поле 8×8, заполняй ряд
+> Kuboland — расслабляющий и умный блок пазл. Перетаскивай цветные кубики на поле 8×8, заполняй ряд
 > или столбец — и он взрывается! Несколько линий сразу и серии приносят много очков.
 >
 > Для тех, кто любит головоломки и логические игры: правила простые, ограничения по времени нет,

@@ -92,12 +92,12 @@ jobs:
 
       - name: APK-nı adlandır və SHA-1-i göstər
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk prizma-debug.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk kuboland-debug.apk
           # Firebase konsoluna əlavə ediləcək barmaq izi (açıq məlumatdır, gizli deyil)
           BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          "$BT/apksigner" verify --print-certs prizma-debug.apk | grep -E "SHA-1|SHA-256" || true
+          "$BT/apksigner" verify --print-certs kuboland-debug.apk | grep -E "SHA-1|SHA-256" || true
           # Paket adı, versiya, SDK və icazələr — Play formalarını doldurmazdan əvvəl yoxlamaq üçün
-          "$BT/aapt2" dump badging prizma-debug.apk | grep -E "^package|minSdk|targetSdk|sdkVersion|uses-permission|native-code" || true
+          "$BT/aapt2" dump badging kuboland-debug.apk | grep -E "^package|minSdk|targetSdk|sdkVersion|uses-permission|native-code" || true
 
       # Google Play üçün AAB (yalnız əsl imza açarı ilə — debug açarı ilə Play qəbul etmir)
       - name: Play üçün AAB yığ
@@ -109,25 +109,25 @@ jobs:
           PRIZMA_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           ./gradlew bundleRelease --no-daemon --stacktrace
-          cp app/build/outputs/bundle/release/app-release.aab "../prizma-${PRIZMA_VERSION_NAME}-${PRIZMA_VERSION_CODE}.aab"
-          ls -l ../prizma-*.aab
+          cp app/build/outputs/bundle/release/app-release.aab "../kuboland-${PRIZMA_VERSION_NAME}-${PRIZMA_VERSION_CODE}.aab"
+          ls -l ../kuboland-*.aab
           # Bu barmaq izi yükləmə açarının SHA-1-i ilə eyni olmalıdır
-          keytool -printcert -jarfile ../prizma-*.aab | grep -E "SHA1|SHA256" || true
+          keytool -printcert -jarfile ../kuboland-*.aab | grep -E "SHA1|SHA256" || true
           grep -E "versionCode|versionName|targetSdk|uses-permission|debuggable" app/build/intermediates/merged_manifests/release/*/AndroidManifest.xml || true
 
       - name: AAB-ni yüklə (artifact)
         if: env.PRIZMA_KEYSTORE != ''
         uses: actions/upload-artifact@v4
         with:
-          name: prizma-aab-play
-          path: prizma-*.aab
+          name: kuboland-aab-play
+          path: kuboland-*.aab
           retention-days: 30
 
       - name: APK-nı yüklə (artifact)
         uses: actions/upload-artifact@v4
         with:
-          name: prizma-apk
-          path: prizma-debug.apk
+          name: kuboland-apk
+          path: kuboland-debug.apk
           retention-days: 30
 
       - name: Təmizlik
@@ -138,4 +138,4 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: prizma-debug.apk
+          files: kuboland-debug.apk

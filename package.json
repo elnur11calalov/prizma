@@ -1,8 +1,8 @@
 {
-  "name": "prizma-block-puzzle",
+  "name": "kuboland-block-puzzle",
   "version": "1.0.0",
   "private": true,
-  "description": "Prizma — parıltılı, axıcı blok partlatma oyunu (Android / iOS / PWA)",
+  "description": "Kuboland — parıltılı, axıcı blok partlatma oyunu (Android / iOS / PWA)",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "start": "npx --yes http-server www -p 8765 -c-1",

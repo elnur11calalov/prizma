@@ -122,7 +122,7 @@ const FONT = "'Nunito', system-ui, sans-serif";
 export async function renderCard(info) {
   try {
     // bütün hissələr (latın, Azərbaycan/Türk hərfləri, kiril) — "İ", "Ə", "Ş" sistem şrifti ilə çıxmasın
-    await Promise.race([document.fonts.load(`900 120px Nunito`, 'PRİZMA Ə Ş Ğ Ç Ö Ü ı Я Ж 0123'), new Promise((r) => setTimeout(r, 800))]);
+    await Promise.race([document.fonts.load(`900 120px Nunito`, 'KUBOLAND İ Ə Ş Ğ Ç Ö Ü ı Я Ж 0123'), new Promise((r) => setTimeout(r, 800))]);
   } catch {
     /* sistem şrifti */
   }
@@ -155,12 +155,12 @@ export async function renderCard(info) {
 
   // loqo
   ctx.font = `900 118px ${FONT}`;
-  const lg = ctx.createLinearGradient(W / 2 - 330, 0, W / 2 + 330, 0);
+  const lg = ctx.createLinearGradient(W / 2 - 350, 0, W / 2 + 350, 0);
   ['#ffd36b', '#ff7eb6', '#b77bff', '#4fd1ff'].forEach((c, i) => lg.addColorStop(i / 3, c));
   ctx.shadowColor = 'rgba(180,120,255,0.55)';
   ctx.shadowBlur = 30;
   ctx.fillStyle = lg;
-  ctx.fillText('PRİZMA', W / 2, 168);
+  ctx.fillText('KUBOLAND', W / 2, 168);
   ctx.shadowBlur = 0;
 
   // nişan: "GÜNDƏLİK ÇAĞIRIŞ #8" və ya "YENİ REKORD!"
@@ -307,7 +307,7 @@ export async function copyText(text) {
 const isCancel = (e) => !!e && (e.name === 'AbortError' || /cancel/i.test(String(e.message || e)));
 
 // Qaytarır: 'native' | 'web' | 'copy' | 'cancel'
-export async function shareContent({ text, blob = null, title = 'PRİZMA' }) {
+export async function shareContent({ text, blob = null, title = 'KUBOLAND' }) {
   const Share = plugin('Share');
   if (Share) {
     let files;
@@ -315,7 +315,7 @@ export async function shareContent({ text, blob = null, title = 'PRİZMA' }) {
     if (blob && FS) {
       try {
         const data = await blobToBase64(blob);
-        const r = await FS.writeFile({ path: 'prizma-share.png', data, directory: 'CACHE' });
+        const r = await FS.writeFile({ path: 'kuboland-share.png', data, directory: 'CACHE' });
         if (r && r.uri) files = [r.uri];
       } catch {
         /* şəkilsiz — yalnız mətn */
@@ -329,7 +329,7 @@ export async function shareContent({ text, blob = null, title = 'PRİZMA' }) {
     }
   }
   if (navigator.share) {
-    const file = blob && typeof File !== 'undefined' ? new File([blob], 'prizma.png', { type: 'image/png' }) : null;
+    const file = blob && typeof File !== 'undefined' ? new File([blob], 'kuboland.png', { type: 'image/png' }) : null;
     const withFile = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
     try {
       await navigator.share(withFile ? { files: [file], text, title } : { text, title });

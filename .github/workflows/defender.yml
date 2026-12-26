@@ -40,8 +40,8 @@ jobs:
       - name: Yığılmış faylları endir
         shell: bash
         run: |
-          gh run download "${{ steps.run.outputs.id }}" -n prizma-aab-play -D art/aab
-          gh run download "${{ steps.run.outputs.id }}" -n prizma-apk -D art/apk
+          gh run download "${{ steps.run.outputs.id }}" -n kuboland-aab-play -D art/aab
+          gh run download "${{ steps.run.outputs.id }}" -n kuboland-apk -D art/apk
           sha256sum art/*/*
 
       - name: Yığma repodakı kodla eynidir

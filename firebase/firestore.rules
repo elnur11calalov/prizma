@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // ─────────────────────────────────────────────────────────────
-//  PRİZMA — Firestore Security Rules
+//  KUBOLAND — Firestore Security Rules
 //  Yerləşdirmə: Firebase konsolu → Firestore → Rules (yapışdır → Publish)
 //           və ya: npx firebase-tools deploy --only firestore:rules
 //  Testlər: npm run test:rules (emulyator)

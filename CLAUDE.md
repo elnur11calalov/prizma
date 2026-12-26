@@ -1,7 +1,12 @@
-# Prizma — Claude Code üçün qeydlər
+# Kuboland — Claude Code üçün qeydlər
 
 Oyunun təsviri və quruluşu: `README.md`. Sinxron qaydaları: `docs/SYNC.md`.
 İstifadəçi ilə Azərbaycan dilində danış.
+
+Oyunun adı **Kuboland**-dır (2026-12-dək "Prizma" idi: Play-də eyni adlı oyun çıxdı). Köhnə ad yalnız texniki
+yerlərdə qalır və **dəyişdirilməməlidir**: paket `az.prizma.blockpuzzle`, sayt ünvanı `/prizma/`, `prizma.*` yaddaş
+açarları, `prizma:daily:v1:` toxumu, `PRIZMA_*` dəyişənləri, `prizma-upload.jks`. Dəyişsə, saxlanan oyunlar, linklər
+və ya Play yeniləmələri sınar. "Prizma" həm də bir temanın, səs paketinin və Səyahət dünyasının adıdır.
 
 ## Budaqlar və veb versiya (vacib)
 

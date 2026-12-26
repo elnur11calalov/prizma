@@ -1,8 +1,9 @@
-// Google Play mağaza materialları: ikon, banner (feature graphic) və telefon ekran görüntüləri — 4 dildə.
+// Google Play mağaza materialları: ikon, banner (feature graphic) və telefon ekran görüntüləri — 4 dildə;
+// həmçinin saytın link önizləməsi (www/og.jpg).
 // Ekranlar oyunun özündən çəkilir (brauzer + avtomatik oyunçu), üstünə başlıq yazılır.
 // İstifadə: node tools/store-assets.mjs            → store/ qovluğu yenidən yaranır
 //           node tools/store-assets.mjs az en      → yalnız seçilən dillər
-//           node tools/store-assets.mjs --banner   → yalnız bannerlər (ekran görüntüləri dəyişmir)
+//           node tools/store-assets.mjs --banner   → yalnız bannerlər və og.jpg (ekran görüntüləri dəyişmir)
 // Ölçülər: ikon 512×512 PNG, banner 1024×500 (şəffaflıq yoxdur), telefon 1080×1920 JPEG.
 import { chromium } from 'playwright';
 import http from 'node:http';
@@ -156,8 +157,20 @@ div{width:934px;margin:0 auto;border:14px solid rgba(255,255,255,.92);border-rad
 const icon = fs.readFileSync(path.join(ROOT, 'assets', 'icon-foreground.png')).toString('base64');
 const banner = (lang, sub) => `<!doctype html><html lang="${lang}"><meta charset="utf-8"><style>${FONTS}
 *{margin:0}body{width:1024px;height:500px;overflow:hidden;background:radial-gradient(60% 90% at 24% 40%,#6a35e8,transparent),radial-gradient(60% 90% at 88% 90%,#b0246e,transparent),#130a3a;font-family:N,sans-serif;display:flex;align-items:center;justify-content:center}
-img{width:470px;height:470px;margin:0 -50px 0 -60px}h1{font-size:138px;line-height:1.1;padding-top:.2em;margin-top:-.2em;font-weight:1000;letter-spacing:4px;background:linear-gradient(90deg,#ffd84d,#4fe8a0 34%,#43c8ff 64%,#b99bff);-webkit-background-clip:text;color:transparent}
-p{color:#fff;font-size:${sub.length > 14 ? 33 : 38}px;font-weight:800;white-space:nowrap;letter-spacing:${sub.length > 16 ? 5 : 9}px;opacity:.92}</style><img src="data:image/png;base64,${icon}"><section><h1>PRİZMA</h1><p>${sub}</p></section></html>`;
+img{width:470px;height:470px;margin:0 -50px 0 -116px}h1{font-size:88px;line-height:1.1;font-weight:1000;letter-spacing:3px;background:linear-gradient(90deg,#ffd84d,#4fe8a0 34%,#43c8ff 64%,#b99bff);-webkit-background-clip:text;color:transparent}
+p{color:#fff;font-size:${sub.length > 14 ? 33 : 38}px;font-weight:800;white-space:nowrap;letter-spacing:${sub.length > 16 ? 5 : 9}px;opacity:.92}</style><img src="data:image/png;base64,${icon}"><section><h1>KUBOLAND</h1><p>${sub}</p></section></html>`;
+
+// Link önizləməsi (WhatsApp, Telegram və s.): 1200×630, sayt azərbaycanca açılır
+const OG_BOARD = ['..RR..OO', '.RRR.OOO', 'YY..GGOO', 'YYY.GG..', 'CCCCCCCC', '.BB..PP.', 'BBB.PPP.', '.B...P..'];
+const OG_COLOR = { R: ['#ff5f86', '#d9305c'], O: ['#ff9d4d', '#d97428'], Y: ['#ffd95e', '#d0a92c'], G: ['#4fe39a', '#2bb774'], C: ['#3fd6ec', '#1fa9c4'], B: ['#6a93f7', '#4167d6'], P: ['#c07bf5', '#9449d4'] };
+const og = `<!doctype html><html lang="az"><meta charset="utf-8"><style>${FONTS}
+*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;overflow:hidden;position:relative;font-family:N,sans-serif;color:#fff;background:radial-gradient(48% 70% at 12% 14%,#4a22a0,transparent),radial-gradient(40% 55% at 92% 8%,#5a1746,transparent),radial-gradient(45% 60% at 44% 104%,#17497f,transparent),linear-gradient(90deg,#1f1050,#0d0628)}
+section{position:absolute;left:78px;top:118px;width:590px}h1{display:inline-block;font-size:95px;line-height:1.3;font-weight:900;background:linear-gradient(90deg,#ffd36b,#ff7eb6 36%,#b77bff 66%,#4fd1ff);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(180,120,255,.5))}
+h2{font-size:52px;line-height:1.2;font-weight:900}b{display:inline-block;margin:34px 0 26px -2px;padding:9px 29px 11px;border-radius:40px;background:#ffd36b;color:#2a1354;font-size:34px;font-weight:900}p{font-size:34px;line-height:46px;font-weight:700;color:#d8d0ee}
+div{position:absolute;left:683px;top:78px;width:474px;height:474px;padding:18px;display:grid;grid-template-columns:repeat(8,48px);gap:7px;border:3px solid #4a3a8c;border-radius:24px;background:#120a30}
+i{width:48px;height:48px;border-radius:9px;background:#1f1445;position:relative}i[style]::after{content:"";position:absolute;left:8px;right:8px;top:6px;height:14px;border-radius:6px;background:rgba(255,255,255,.35)}</style>
+<section><h1>KUBOLAND</h1><h2>Blok Partlatma Oyunu</h2><b>Gündəlik çağırış</b><p>Bu gün hamı eyni fiqurlarla oynayır.<br>Məni keçə bilərsən?</p></section>
+<div>${[...OG_BOARD.join('')].map((c) => (c === '.' ? '<i></i>' : `<i style="background:linear-gradient(${OG_COLOR[c]})"></i>`)).join('')}</div></html>`;
 
 fs.mkdirSync(OUT, { recursive: true });
 // İkon tam kvadratdır (künclər dolu): yuvarlaqlaşdırmanı Play özü edir
@@ -177,6 +190,8 @@ const iconBg = fs.readFileSync(path.join(ROOT, 'assets', 'icon-background.png'))
   fs.writeFileSync(path.join(OUT, 'icon-512.png'), Buffer.from(b64, 'base64'));
   await page.close();
 }
+
+await render(og, 1200, 630, { path: path.join(WWW, 'og.jpg'), type: 'jpeg', quality: 90 });
 
 for (const lang of LANGS) {
   const dir = path.join(OUT, lang);

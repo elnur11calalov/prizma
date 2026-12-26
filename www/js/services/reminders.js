@@ -112,7 +112,7 @@ class Reminders {
     await p.schedule({
       notifications: plan.map((r) => ({
         id: r.id,
-        title: 'PRİZMA',
+        title: 'KUBOLAND',
         body: r.kind === 'risk' ? t('nt_risk', { n: streak.count }) : t('nt_daily' + (r.variant + 1)),
         channelId: CHANNEL,
         schedule: { at: r.at, allowWhileIdle: true },

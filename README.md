@@ -1,4 +1,4 @@
-# 💎 PRİZMA — Blok Partlatma Oyunu
+# 💎 KUBOLAND — Blok Partlatma Oyunu
 
 Parıltılı, axıcı və "bir oyun da oynayım" hissi yaradan **8×8 blok partlatma** mobil oyunu.
 Fiqurları taxtaya sürüşdür, sıraları və sütunları doldur — partlasınlar! Seriya qur, rekord vur.
@@ -131,8 +131,8 @@ Fiqurları taxtaya sürüşdür, sıraları və sütunları doldur — partlası
 ### 1) Hazır APK (ən asan yol)
 Hər `push`-dan sonra GitHub Actions avtomatik APK yığır:
 1. Repozitoriyada **Actions → Android APK** bölməsinə keç
-2. Son uğurlu işə (✅) daxil ol → aşağıda **Artifacts → `prizma-apk`** faylını yüklə
-3. Zip-i aç, `prizma-debug.apk` faylını telefona köçür və quraşdır
+2. Son uğurlu işə (✅) daxil ol → aşağıda **Artifacts → `kuboland-apk`** faylını yüklə
+3. Zip-i aç, `kuboland-debug.apk` faylını telefona köçür və quraşdır
    (lazım olsa "Naməlum mənbələrdən quraşdırma"ya icazə ver)
 
 `v1.0.0` kimi teq (`git tag v1.0.0 && git push --tags`) yaratsan, APK avtomatik **Releases** bölməsinə də əlavə olunur.
@@ -241,5 +241,5 @@ AdMob addımları, 4 dildə mağaza mətnləri).
   Vebdə reklam yoxdur.
 - **Məxfilik siyasəti / hesabın silinməsi:** `www/privacy.html`, `www/delete-account.html` (4 dil;
   `python3 tools/gen-legal.py www` yaradır).
-- **AAB:** CI imza açarı ilə `bundleRelease` yığır (artefakt `prizma-aab-play`); versionName — `config.js`
+- **AAB:** CI imza açarı ilə `bundleRelease` yığır (artefakt `kuboland-aab-play`); versionName — `config.js`
   VERSION, versionCode — 100 + yığma nömrəsi.

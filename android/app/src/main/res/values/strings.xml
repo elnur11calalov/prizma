@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Prizma</string>
-    <string name="title_activity_main">Prizma</string>
+    <string name="app_name">Kuboland</string>
+    <string name="title_activity_main">Kuboland</string>
     <string name="package_name">az.prizma.blockpuzzle</string>
     <string name="custom_url_scheme">az.prizma.blockpuzzle</string>
     <!-- AdMob tətbiq ID-si. HAZIRDA Google-un TEST ID-si. Real ID AdMob-da yaradılanda dəyişdirin
