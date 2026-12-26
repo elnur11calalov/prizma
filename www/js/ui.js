@@ -2,7 +2,7 @@
 import { ICON, ACH_ICON } from './icons.js';
 import { t, fmt, LANGS, getLang } from './i18n.js';
 import { progress } from './progress.js';
-import { THEMES, THEME_BY_ID, BOOSTERS, REVIVE_PRICE, DAILY_REWARDS, VERSION, PRIVACY_URL, SOUND_PACKS, WEEKLY_CHEST, BOARDS, EFFECTS, FREEZE_MAX, FREEZE_PRICE, FREEZE_EVERY } from './config.js';
+import { THEMES, THEME_BY_ID, BOOSTERS, REVIVE_PRICE, DAILY_REWARDS, VERSION, PRIVACY_URL, SOUND_PACKS, WEEKLY_CHEST, BOARDS, EFFECTS, FREEZE_MAX, FREEZE_PRICE, FREEZE_EVERY, DAILY_BONUS } from './config.js';
 import { drawPreview, drawEffectSnapshot, EffectDemo } from './preview.js';
 import { audio } from './audio.js';
 import { haptics } from './haptics.js';
@@ -20,7 +20,6 @@ import { dailyKey } from './generator.js';
 import { achievements } from './services/achievements.js';
 
 
-const DAILY_BONUS_SHOWN = 60;
 
 // Android tətbiqi (Capacitor) yoxsa brauzer/PWA
 export function isNativeApp() {
@@ -539,7 +538,7 @@ export class UI {
           ? `<span>${t('dailyContinueShort')}</span>`
           : played
             ? `<span>${t('dailySame')}</span>`
-            : `${ICON.gem}<span>+${DAILY_BONUS_SHOWN}</span>`;
+            : `${ICON.gem}<span>+${DAILY_BONUS}</span>`;
     const sk = progress.dailyStreak();
     return `<button class="mode-card mc-daily ${st === 'done' ? 'done' : ''}" id="btnDaily">
       ${sk.count > 0 ? `<i class="mc-streak ${sk.today ? '' : 'risk'}">${ICON.fire}<b>${sk.count}</b></i>` : ''}
@@ -557,7 +556,7 @@ export class UI {
         <li>${ICON.star}<span>${t('dailyRule1')}</span></li>
         <li>${ICON.lock}<span>${t('dailyRule2')}</span></li>
         <li>${ICON.trophy}<span>${t('dailyRule3')}</span></li>
-        <li>${ICON.gem}<span>${t('dailyRule4', { n: DAILY_BONUS_SHOWN })}</span></li>
+        <li>${ICON.gem}<span>${t('dailyRule4', { n: DAILY_BONUS })}</span></li>
       </ul>${this._streakRow()}</div>`);
     this._bindStreakRow(body);
     this.modal({

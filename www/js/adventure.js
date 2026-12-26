@@ -166,14 +166,14 @@ export function starThresholds(level) {
 
 // Səviyyə mükafatı: ilk keçid + yeni qazanılan hər ulduz
 export function levelReward(level, prevStars, stars) {
-  const first = prevStars > 0 ? 0 : 15 + Math.min(25, level.world * 3) + (level.boss ? 40 : level.hard ? 15 : 0);
-  return first + Math.max(0, stars - prevStars) * 10;
+  const first = prevStars > 0 ? 0 : 4 + Math.min(8, level.world) + (level.boss ? 10 : level.hard ? 4 : 0);
+  return first + Math.max(0, stars - prevStars) * 3;
 }
 
 // Ulduz sandıqları: hər 20 ulduzda bir
 export const CHEST_STARS = 20;
 export function chestReward(k) {
-  return { coins: 120 + k * 20, bomb: 1, undo: k % 2 ? 1 : 0, refresh: k % 2 ? 0 : 1 };
+  return { coins: 30 + k * 5, bomb: 1, undo: k % 2 ? 1 : 0, refresh: k % 2 ? 0 : 1 };
 }
 
 // Səviyyənin kristal hədəfləri üçün fiqurlara kristal "yapışdır" (fiqurla gələn kristallar).

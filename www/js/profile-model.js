@@ -1,6 +1,6 @@
 // Profil modeli (v2): bu cihazın replikası + digər cihazların buluddan gələn replikaları.
 // Saf JS — yaddaş və DOM-dan asılı deyil (progress.js onu localStorage ilə əhatə edir).
-import { THEMES, MISSION_TEMPLATES, DAILY_REWARDS, SOUND_PACKS, WEEKLY_TEMPLATES, WEEKLY_COUNT, WEEKLY_CHEST, BOARDS, EFFECTS, FREEZE_MAX, FREEZE_EVERY, INVITE_MAX } from './config.js';
+import { THEMES, MISSION_TEMPLATES, DAILY_REWARDS, SOUND_PACKS, WEEKLY_TEMPLATES, WEEKLY_COUNT, WEEKLY_CHEST, BOARDS, EFFECTS, FREEZE_MAX, FREEZE_EVERY, INVITE_MAX, levelUpGems } from './config.js';
 
 // Bir gedişin dəyişdirdiyi göstəricilər (game.js _place) — "Geri al" onları geri qaytarır
 export const MOVE_STATS = ['blocks', 'moves', 'lines', 'clears', 'perfect'];
@@ -254,7 +254,7 @@ export class ProfileModel {
     const ups = [];
     for (let L = before + 1; L <= after; L++) {
       if (L <= rewarded) continue;
-      const reward = 50 + L * 10;
+      const reward = levelUpGems(L);
       ups.push({ level: L, reward });
       this.me.lr = Math.max(this.me.lr, L);
     }

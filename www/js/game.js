@@ -1,5 +1,5 @@
 // Oyun nəzarətçisi: vəziyyət, giriş (toxunuş), xal, effektlər, yaddaşa yazma, render dövrü
-import { GRID, SHAPE_BY_ID, SHAPES, COMBO_LIFE, lineScore, comboMultiplier, PERFECT_BONUS, SAVE_KEY, BOOSTERS } from './config.js';
+import { GRID, SHAPE_BY_ID, SHAPES, COMBO_LIFE, lineScore, comboMultiplier, PERFECT_BONUS, SAVE_KEY, BOOSTERS, DAILY_BONUS, gameGems } from './config.js';
 import { Board } from './board.js';
 import { PieceGenerator, SequenceGenerator, dailyKey, dailySeed } from './generator.js';
 import { Renderer, ease } from './renderer.js';
@@ -19,7 +19,6 @@ import { boardSnap, DAILY_SHOT_KEY } from './share.js';
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const DAILY_SAVE_KEY = 'kuboland.save.daily.v1';
-const DAILY_BONUS = 60;
 const DAILY_BONUS_XP = 100;
 
 export class Game {
@@ -980,7 +979,7 @@ export class Game {
     }
     progress.stat('totalScore', this.score - (this.xpScore || 0));
     progress.missionEvent('score', this.score, 'max');
-    const earned = this.pendingCoins + Math.floor((this.score - (this.xpScore || 0)) / 400);
+    const earned = gameGems(this.pendingCoins, this.score - (this.xpScore || 0));
     progress.addXp((this.score - (this.xpScore || 0)) / 8);
     this.xpScore = this.score;
     this.pendingCoins = 0;
@@ -1095,7 +1094,7 @@ export class Game {
       }
       progress.stat('totalScore', this.score - (this.xpScore || 0));
       progress.addXp((this.score - (this.xpScore || 0)) / 8);
-      const earned = this.pendingCoins + Math.floor((this.score - (this.xpScore || 0)) / 400);
+      const earned = gameGems(this.pendingCoins, this.score - (this.xpScore || 0));
       rewards.gameOver(earned);
       this._recordGame();
     }

@@ -53,7 +53,7 @@ Səhifələri dəyişmək: `tools/gen-legal.py` faylındakı mətni dəyiş → 
    > köçürəndə `versionCode`-u yoxla — nömrə sıfırdan başlayar, Play isə yalnız daha böyüyünü qəbul edir.
 5. **AAB yüklə:** GitHub → Actions → "Android APK" → son uğurlu yığma → `kuboland-aab-play`
    artefaktı → içindəki `.aab` faylını Console → Testing → Closed testing → Create release.
-   Yalnız **1.10.7** və daha yeni yığmaları yüklə: əvvəlkilərdə oyunun köhnə adı və ya saytın köhnə ünvanı var.
+   Yalnız **1.10.8** və daha yeni yığmaları yüklə: əvvəlkilərdə oyunun köhnə adı və ya saytın köhnə ünvanı var.
 
 ### Data safety (Məlumat təhlükəsizliyi) formu — cavablar
 

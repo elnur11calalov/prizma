@@ -72,7 +72,7 @@ Fiqurları taxtaya sürüşdür, sıraları və sütunları doldur — partlası
 ### Gündəlik çağırış və uğurlar
 - **Gündəlik çağırış:** tarixə (UTC) görə toxum — bu gün **hamı eyni fiqur ardıcıllığını** alır
   (generator lövhədən asılı deyil, deterministikdir); ayrıca "Bu gün" liderbordu; gücləndirici və
-  dirçəliş yoxdur (bərabər şərait); bitirəndə +60 kristal bonus
+  dirçəliş yoxdur (bərabər şərait); bitirəndə +20 kristal bonus
 - **Gündə yalnız 1 cəhd (hesab üzrə):** cəhd başlayan an qeyd olunur və buluda gedir — yenidən başlamaq,
   başqa cihazda ikinci dəfə oynamaq olmur; yarımçıq oyun davam etdirilir; sonra düymə nəticəni və növbəti
   çağırışa qalan vaxtı göstərir. Liderborda da gündə bir nəticə yazılır (Security Rules)
@@ -96,7 +96,7 @@ Fiqurları taxtaya sürüşdür, sıraları və sütunları doldur — partlası
   hamısı Web Audio ilə sintez olunur; paketlər arası həcm OfflineAudioContext ilə ölçülüb balanslaşdırılıb
 - **Almadan əvvəl önizləmə:** böyük səhnə (tema + lövhə + bloklar), effektlər canlı oynayır, səslər "Dinlə"
 - **Həftəlik tapşırıqlar** (Tapşırıqlar → Həftəlik): hər bazar ertəsi 5 yeni tapşırıq, böyük mükafatlar;
-  hamısı alınanda **həftəlik sandıq** (500 kristal + gücləndiricilər); gündəlik tapşırıqlarla qarışmır
+  hamısı alınanda **həftəlik sandıq** (100 kristal + gücləndiricilər); gündəlik tapşırıqlarla qarışmır
 - Fasilə menyusunda **Qrafika** — oyun zamanı görünüşü (temanı) dəyişmək
 
 ### Səyahət (səviyyələr xəritəsi)
@@ -117,6 +117,9 @@ Fiqurları taxtaya sürüşdür, sıraları və sütunları doldur — partlası
 ### Gələcək üçün hazırlıq
 - `www/js/services/rewards.js` — bütün kristal/gücləndirici axını bir qatdan keçir;
   mükafatlı reklam (AdMob) və tətbiqdaxili alış üçün qoşulma yerləri qeyd olunub
+- **Kristal iqtisadiyyatı:** kristal az-az qazanılır ki, reklam, kristal paketi və abunəlik gələndə dəyərini
+  saxlasın. Rəqəmlər `config.js`, `levels.js` və `adventure.js`-dədir; dəyişəndə `node tools/gem-economy.mjs`
+  gündəlik qazancı göstərir, `tests/economy.test.mjs` həddi aşmağa qoymur
 
 ### Digər
 - 4 dil: **Azərbaycan**, English, Türkçe, Русский (avtomatik təyin olunur)

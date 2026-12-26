@@ -1,6 +1,6 @@
 // Səyahət rejimi: oyun nəzarətçisinə (Game) əlavə metodlar.
 // Qaydalar adventure.js-də (saf), səviyyələr levels.js-də; burada axın, effektlər və UI ilə əlaqə.
-import { GRID } from './config.js';
+import { GRID, journeyScoreGems } from './config.js';
 import { getLevel } from './levels.js';
 import { PieceGenerator, mulberry32 } from './generator.js';
 import { setupLevel, emptyCounters, resolveCleared, tickBombs, goalsDone, starsFor, decorateTray, copyLayers, makeLayers, K_GEM, K_ICE, K_BOMB, MOVE_BONUS, levelReward } from './adventure.js';
@@ -149,7 +149,7 @@ const methods = {
     const level = this.level;
     const prev = progress.advStars(level.n);
     progress.setAdvStars(level.n, stars);
-    const coins = levelReward(level, prev, stars) + Math.floor(this.score / 600);
+    const coins = levelReward(level, prev, stars) + journeyScoreGems(this.score);
     if (coins > 0) rewards.grant('adventure', { coins });
     progress.stat('games', 1);
     progress.stat('totalScore', this.score);

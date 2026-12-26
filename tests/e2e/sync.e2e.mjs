@@ -505,7 +505,7 @@ async function scenarioInvite(b) {
   await C.evaluate(() => { for (let i = 0; i < 3; i++) window.__kuboland.progress.stat('games', 1); });
   await C.waitForTimeout(400);
   const cGift = await C.evaluate(async () => ({ local: (await import('./js/services/invites.js')).invites.local, taken: window.__kuboland.progress.inviteGiftTaken, coins: window.__kuboland.progress.coins }));
-  check(cGift.coins === coinsC0 + 100 && cGift.taken && cGift.local.gifted && !cGift.local.sent, `C: 3 oyundan sonra +100 hədiyyə, qonaq olduğu üçün hələ göndərilməyib (${JSON.stringify(cGift)})`);
+  check(cGift.coins === coinsC0 + 50 && cGift.taken && cGift.local.gifted && !cGift.local.sent, `C: 3 oyundan sonra +50 hədiyyə, qonaq olduğu üçün hələ göndərilməyib (${JSON.stringify(cGift)})`);
   check((await claim(A)) === null, 'A: C hələ daxil olmayıb — mükafat yoxdur');
 
   // C daxil olur → dəvət qeydi yazılır, Aysel C-nin dostlar siyahısına düşür
@@ -530,9 +530,9 @@ async function scenarioInvite(b) {
   await A.evaluate(() => window.__kuboland.ui.openLeaderboard('friends'));
   await A.waitForTimeout(3500);
   const aRw = await A.evaluate(() => ({ text: [...document.querySelectorAll('.iv-modal .iv-welcome')].map((n) => n.textContent).join(' | '), coins: window.__kuboland.progress.coins, n: window.__kuboland.progress.invitedCount() }));
-  check(aRw.text.includes('Cavid') && aRw.coins === coinsA0 + 150 && aRw.n === 1, `A: dəvət mükafatı +150 (${JSON.stringify(aRw)})`);
+  check(aRw.text.includes('Cavid') && aRw.coins === coinsA0 + 80 && aRw.n === 1, `A: dəvət mükafatı +80 (${JSON.stringify(aRw)})`);
   check((await friendNames(A)).includes('Cavid'), 'A: Cavid dostlar siyahısına əlavə olundu');
-  check((await claim(A)) === null && (await state(A)).coins === coinsA0 + 150, 'A: mükafat təkrar verilmir');
+  check((await claim(A)) === null && (await state(A)).coins === coinsA0 + 80, 'A: mükafat təkrar verilmir');
   await closeAll(A);
   check(await waitSynced(A), 'A: mükafat buluda sinxronlaşdı');
 

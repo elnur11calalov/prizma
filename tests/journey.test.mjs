@@ -147,7 +147,7 @@ test('ulduzlar qalan gedişlərə görə; mükafat ilk keçiddə və yeni ulduzd
   assert.equal(starsFor(lv, 0), 1);
   assert.ok(levelReward(lv, 0, 1) > 0);
   assert.equal(levelReward(lv, 3, 3), 0, 'təkrar keçid — mükafat yoxdur');
-  assert.equal(levelReward(lv, 1, 3), 20, 'yeni 2 ulduz');
+  assert.equal(levelReward(lv, 1, 3), 6, 'yeni 2 ulduz');
 });
 
 test('fiqurlar kristalla yalnız kristal çatmayanda gəlir', () => {

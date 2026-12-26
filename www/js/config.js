@@ -4,7 +4,7 @@
 
 export const GRID = 8;
 export const SAVE_KEY = 'kuboland.save.v1';
-export const VERSION = '1.10.7';
+export const VERSION = '1.10.8';
 // Məxfilik siyasəti və hesab silmə səhifələri (GitHub Pages; tools/gen-legal.py yaradır)
 export const SITE_URL = 'https://elnur11calalov.github.io/kuboland/';
 export const PRIVACY_URL = SITE_URL + 'privacy.html';
@@ -105,8 +105,8 @@ export const FREEZE_EVERY = 7; // hər 7 günlük seriyada 1 pulsuz qoruyucu
 // Dəvət olunan (yeni oyunçu) linklə gəlib INVITE_GAMES oyun oynayanda INVITE_GIFT alır;
 // Google ilə daxil olanda dəvət edən INVITE_REWARD alır (ən çox INVITE_MAX dost üçün)
 export const INVITE_GAMES = 3;
-export const INVITE_GIFT = 100;
-export const INVITE_REWARD = 150;
+export const INVITE_GIFT = 50;
+export const INVITE_REWARD = 80;
 export const INVITE_MAX = 20;
 
 // ─── Temalar ───
@@ -332,15 +332,35 @@ export function xpForLevel(level) {
   return Math.round(120 * Math.pow(level, 1.35));
 }
 
+// ─── Kristal iqtisadiyyatı ───
+// Kristal az-az qazanılır: gələcəkdə reklam, kristal paketi və abunəlik gələndə oyunçunun
+// əlində lazımından çox kristal yığılıb qalmasın. Hədəf: adi oyunçu gündə ~300 kristal
+// (ucuz element ~2 günə, bütün kolleksiya ~7 aya). Rəqəm dəyişəndə `node tools/gem-economy.mjs`
+// işlət: gündəlik qazancı göstərir; həddi tests/economy.test.mjs yoxlayır.
+export const DAILY_BONUS = 20; // günün ilk gündəlik çağırışı
+export const GAME_GEMS_MAX = 40; // bir oyundan ən çox
+// points — oyun içində yığılan xal (hər xətt 1, 3+ kombo +1, tam təmizləmə +10)
+export function gameGems(points, score) {
+  return Math.min(GAME_GEMS_MAX, Math.floor(points / 5 + score / 2500));
+}
+// Səyahətdə səviyyə mükafatının üstünə gələn xal payı
+export function journeyScoreGems(score) {
+  return Math.min(10, Math.floor(score / 3000));
+}
+// Oyunçu səviyyəsi artanda
+export function levelUpGems(level) {
+  return Math.min(60, 10 + level);
+}
+
 // ─── Gündəlik giriş mükafatları (7 gün) ───
 export const DAILY_REWARDS = [
-  { coins: 50 },
-  { coins: 80 },
+  { coins: 10 },
+  { coins: 15 },
   { bomb: 1 },
-  { coins: 120 },
+  { coins: 20 },
   { undo: 1, refresh: 1 },
-  { coins: 180 },
-  { coins: 300, bomb: 1, undo: 1, refresh: 1 },
+  { coins: 30 },
+  { coins: 50, bomb: 1, undo: 1, refresh: 1 },
 ];
 
 // ─── Gündəlik missiya şablonları ───
@@ -351,15 +371,15 @@ export const DAILY_REWARDS = [
 //   linesGame — BİR oyunda N xətt (seriya yox, bacarıq hədəfi)
 //   dailyc    — gündəlik çağırışı bitir (həmişə mümkündür: hər yerli gündə yeni çağırış açılır)
 export const MISSION_TEMPLATES = [
-  { type: 'lines', goals: [15, 25, 40], reward: [40, 70, 110] },
-  { type: 'combo', goals: [3, 5, 7], reward: [40, 80, 130] },
-  { type: 'score', goals: [2500, 5000, 9000], reward: [40, 80, 140] },
-  { type: 'double', goals: [2, 4, 7], reward: [40, 75, 120] },
-  { type: 'blocks', goals: [120, 250, 400], reward: [35, 60, 100] },
-  { type: 'games', goals: [2, 3, 5], reward: [30, 50, 80] },
-  { type: 'linesGame', goals: [12, 20, 30], reward: [45, 80, 130] },
-  { type: 'dailyc', goals: [1, 1, 1], reward: [50, 60, 70] },
-  { type: 'advlv', goals: [1, 2, 3], reward: [40, 70, 110] },
+  { type: 'lines', goals: [15, 25, 40], reward: [10, 15, 25] },
+  { type: 'combo', goals: [3, 5, 7], reward: [10, 20, 30] },
+  { type: 'score', goals: [2500, 5000, 9000], reward: [10, 20, 30] },
+  { type: 'double', goals: [2, 4, 7], reward: [10, 18, 28] },
+  { type: 'blocks', goals: [120, 250, 400], reward: [8, 15, 25] },
+  { type: 'games', goals: [2, 3, 5], reward: [8, 12, 20] },
+  { type: 'linesGame', goals: [12, 20, 30], reward: [10, 20, 30] },
+  { type: 'dailyc', goals: [1, 1, 1], reward: [12, 15, 18] },
+  { type: 'advlv', goals: [1, 2, 3], reward: [10, 15, 25] },
 ];
 // Gündəlik tapşırıqlarda olmamalı növlər (çox nadir hadisələr) — test yoxlayır
 export const DAILY_TOO_RARE = ['perfect', 'multi'];
@@ -368,41 +388,41 @@ export const DAILY_TOO_RARE = ['perfect', 'multi'];
 // Gündəlik tapşırıqlardan ayrıdır: daha böyük hədəflər, daha böyük mükafat, hamısı bitəndə sandıq.
 // "dailyc" — gündəlik çağırışı bitir, "dmiss" — gündəlik tapşırıq mükafatı götür
 export const WEEKLY_TEMPLATES = [
-  { type: 'lines', goals: [150, 250, 400], reward: [150, 220, 320] },
-  { type: 'games', goals: [10, 18, 28], reward: [120, 180, 260] },
-  { type: 'score', goals: [8000, 15000, 25000], reward: [150, 250, 380] },
-  { type: 'combo', goals: [6, 8, 10], reward: [140, 220, 320] },
+  { type: 'lines', goals: [150, 250, 400], reward: [30, 45, 65] },
+  { type: 'games', goals: [10, 18, 28], reward: [25, 35, 50] },
+  { type: 'score', goals: [8000, 15000, 25000], reward: [30, 50, 75] },
+  { type: 'combo', goals: [6, 8, 10], reward: [30, 45, 65] },
   // 3+ xətt birdən: oyun başına ~0.3 dəfə — həftəyə 2/4/6 (əvvəl 6/12/20 idi, demək olar mümkünsüz)
-  { type: 'multi', goals: [2, 4, 6], reward: [140, 220, 320] },
+  { type: 'multi', goals: [2, 4, 6], reward: [30, 45, 65] },
   // Taxtanı tam təmizləmək çox nadirdir — həftədə 1 dəfə kifayətdir (əvvəl 2/4/6 idi)
-  { type: 'perfect', goals: [1, 1, 1], reward: [180, 230, 280] },
-  { type: 'blocks', goals: [1200, 2000, 3200], reward: [120, 180, 260] },
-  { type: 'dailyc', goals: [2, 4, 6], reward: [160, 260, 380] },
-  { type: 'dmiss', goals: [6, 10, 15], reward: [150, 230, 340] },
-  { type: 'advlv', goals: [5, 8, 12], reward: [180, 260, 380] },
+  { type: 'perfect', goals: [1, 1, 1], reward: [40, 50, 60] },
+  { type: 'blocks', goals: [1200, 2000, 3200], reward: [25, 35, 50] },
+  { type: 'dailyc', goals: [2, 4, 6], reward: [30, 50, 75] },
+  { type: 'dmiss', goals: [6, 10, 15], reward: [30, 45, 70] },
+  { type: 'advlv', goals: [5, 8, 12], reward: [35, 50, 75] },
 ];
 export const WEEKLY_COUNT = 5;
 // Bütün həftəlik tapşırıqlar alınanda açılan sandıq
-export const WEEKLY_CHEST = { coins: 500, bomb: 2, undo: 2, refresh: 2 };
+export const WEEKLY_CHEST = { coins: 100, bomb: 2, undo: 2, refresh: 2 };
 
 // ─── Uğurlar (achievements) — data-driven ───
 // Hər qrup bir göstəricini (metric) izləyir; səviyyələr: [hədəf, kristal, XP].
 // Uğurun id-si: "<qrup>_<səviyyə>" (məs. "combo_2"). Adlar i18n-də: ach_<qrup>, achd_<qrup>.
 export const ACHIEVEMENT_GROUPS = [
-  { id: 'games', metric: 'games', icon: 'games', color: '#4f8bff', tiers: [[1, 20, 50], [25, 60, 150], [100, 150, 400], [500, 400, 1000]] },
-  { id: 'score', metric: 'best', icon: 'score', color: '#ffb020', tiers: [[2000, 30, 80], [10000, 80, 200], [30000, 200, 500], [75000, 500, 1200]] },
-  { id: 'lines', metric: 'lines', icon: 'lines', color: '#1fc3ff', tiers: [[50, 25, 60], [500, 80, 200], [2500, 200, 500], [10000, 500, 1200]] },
-  { id: 'combo', metric: 'bestCombo', icon: 'combo', color: '#ff5a36', tiers: [[3, 25, 60], [6, 70, 180], [10, 180, 450], [15, 400, 1000]] },
-  { id: 'multi', metric: 'maxLines', icon: 'multi', color: '#a65bff', tiers: [[2, 20, 50], [3, 50, 120], [4, 120, 300], [5, 300, 800]] },
-  { id: 'perfect', metric: 'perfect', icon: 'perfect', color: '#16d39a', tiers: [[1, 50, 120], [10, 150, 400], [50, 400, 1000]] },
-  { id: 'daily', metric: 'dailyDays', icon: 'daily', color: '#3a86ff', tiers: [[1, 30, 80], [7, 100, 250], [30, 300, 800], [100, 800, 2000]] },
-  { id: 'streak', metric: 'loginStreak', icon: 'streak', color: '#ff4f8b', tiers: [[3, 40, 100], [7, 120, 300], [30, 500, 1200]] },
-  { id: 'level', metric: 'level', icon: 'level', color: '#f5b400', tiers: [[5, 50, 0], [10, 120, 0], [25, 300, 0], [50, 800, 0]] },
-  { id: 'themes', metric: 'themes', icon: 'themes', color: '#c062ff', tiers: [[2, 40, 100], [4, 120, 300], [7, 400, 1000], [12, 800, 2000]] },
-  { id: 'sounds', metric: 'sounds', icon: 'sounds', color: '#e64fd8', tiers: [[2, 50, 120], [4, 150, 400], [6, 400, 1000], [8, 800, 2000]] },
-  { id: 'decor', metric: 'decor', icon: 'decor', color: '#2ec4ff', tiers: [[1, 50, 120], [4, 150, 400], [8, 400, 1000], [14, 900, 2200]] },
-  { id: 'weekly', metric: 'weekly', icon: 'weekly', color: '#ff8a1f', tiers: [[3, 60, 150], [15, 200, 500], [50, 600, 1500]] },
-  { id: 'journey', metric: 'stars', icon: 'journey', color: '#12c98f', tiers: [[10, 50, 120], [50, 150, 400], [150, 400, 1000], [300, 900, 2200]] },
-  { id: 'time', metric: 'hours', icon: 'time', color: '#14c4b4', tiers: [[1, 40, 100], [10, 150, 400], [50, 500, 1200]] },
-  { id: 'social', metric: 'friends', icon: 'social', color: '#ff6f91', tiers: [[1, 50, 120], [5, 150, 350]] },
+  { id: 'games', metric: 'games', icon: 'games', color: '#4f8bff', tiers: [[1, 10, 50], [25, 20, 150], [100, 50, 400], [500, 120, 1000]] },
+  { id: 'score', metric: 'best', icon: 'score', color: '#ffb020', tiers: [[2000, 10, 80], [10000, 25, 200], [30000, 60, 500], [75000, 150, 1200]] },
+  { id: 'lines', metric: 'lines', icon: 'lines', color: '#1fc3ff', tiers: [[50, 10, 60], [500, 25, 200], [2500, 60, 500], [10000, 150, 1200]] },
+  { id: 'combo', metric: 'bestCombo', icon: 'combo', color: '#ff5a36', tiers: [[3, 10, 60], [6, 25, 180], [10, 60, 450], [15, 120, 1000]] },
+  { id: 'multi', metric: 'maxLines', icon: 'multi', color: '#a65bff', tiers: [[2, 10, 50], [3, 15, 120], [4, 40, 300], [5, 100, 800]] },
+  { id: 'perfect', metric: 'perfect', icon: 'perfect', color: '#16d39a', tiers: [[1, 15, 120], [10, 50, 400], [50, 120, 1000]] },
+  { id: 'daily', metric: 'dailyDays', icon: 'daily', color: '#3a86ff', tiers: [[1, 10, 80], [7, 30, 250], [30, 100, 800], [100, 250, 2000]] },
+  { id: 'streak', metric: 'loginStreak', icon: 'streak', color: '#ff4f8b', tiers: [[3, 15, 100], [7, 40, 300], [30, 150, 1200]] },
+  { id: 'level', metric: 'level', icon: 'level', color: '#f5b400', tiers: [[5, 15, 0], [10, 40, 0], [25, 100, 0], [50, 250, 0]] },
+  { id: 'themes', metric: 'themes', icon: 'themes', color: '#c062ff', tiers: [[2, 15, 100], [4, 40, 300], [7, 120, 1000], [12, 250, 2000]] },
+  { id: 'sounds', metric: 'sounds', icon: 'sounds', color: '#e64fd8', tiers: [[2, 15, 120], [4, 50, 400], [6, 120, 1000], [8, 250, 2000]] },
+  { id: 'decor', metric: 'decor', icon: 'decor', color: '#2ec4ff', tiers: [[1, 15, 120], [4, 50, 400], [8, 120, 1000], [14, 300, 2200]] },
+  { id: 'weekly', metric: 'weekly', icon: 'weekly', color: '#ff8a1f', tiers: [[3, 20, 150], [15, 60, 500], [50, 200, 1500]] },
+  { id: 'journey', metric: 'stars', icon: 'journey', color: '#12c98f', tiers: [[10, 15, 120], [50, 50, 400], [150, 120, 1000], [300, 300, 2200]] },
+  { id: 'time', metric: 'hours', icon: 'time', color: '#14c4b4', tiers: [[1, 15, 100], [10, 50, 400], [50, 150, 1200]] },
+  { id: 'social', metric: 'friends', icon: 'social', color: '#ff6f91', tiers: [[1, 20, 120], [5, 50, 350]] },
 ];

@@ -29,7 +29,7 @@ export const WORLDS = [
   { id: 8, theme: 'galaxy', mech: ['gem', 'ice', 'stone', 'bomb', 'lines'], reward: ['board', 'gold'] },
 ];
 export const TOTAL_LEVELS = WORLDS.length * LEVELS_PER_WORLD;
-export const WORLD_COINS = 300;
+export const WORLD_COINS = 100;
 
 // Mexanikanın ilk dəfə göründüyü səviyyə (öyrədici ipucu üçün)
 export const INTRO = { score: 1, lines: 2, gem: 4, stone: 16, ice: 31, bomb: 61 };
