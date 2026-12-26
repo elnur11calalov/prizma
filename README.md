@@ -1,5 +1,11 @@
 # 💎 KUBOLAND — Blok Partlatma Oyunu
 
+**Kuboland is a free block puzzle game played on an 8×8 board.** Drag three pieces at a time, fill rows and
+columns, and they burst. No timer, works offline, in English, Azerbaijani, Turkish and Russian.
+[Play in browser](https://elnur11calalov.github.io/kuboland/) ·
+[About the game](https://elnur11calalov.github.io/kuboland/en/) ·
+[Oyun haqqında](https://elnur11calalov.github.io/kuboland/az/)
+
 Parıltılı, axıcı və "bir oyun da oynayım" hissi yaradan **8×8 blok partlatma** mobil oyunu.
 Fiqurları taxtaya sürüşdür, sıraları və sütunları doldur — partlasınlar! Seriya qur, rekord vur.
 
@@ -117,7 +123,7 @@ Fiqurları taxtaya sürüşdür, sıraları və sütunları doldur — partlası
 ### Gələcək üçün hazırlıq
 - `www/js/services/rewards.js` — bütün kristal/gücləndirici axını bir qatdan keçir;
   mükafatlı reklam (AdMob) və tətbiqdaxili alış üçün qoşulma yerləri qeyd olunub
-- **Kristal iqtisadiyyatı:** kristal az-az qazanılır ki, reklam, kristal paketi və abunəlik gələndə dəyərini
+- **Kristal iqtisadiyyatı:** oyun sonunda hər 1000 xal = 1 kristal; ümumən kristal az-az qazanılır ki, reklam, kristal paketi və abunəlik gələndə dəyərini
   saxlasın. Rəqəmlər `config.js`, `levels.js` və `adventure.js`-dədir; dəyişəndə `node tools/gem-economy.mjs`
   gündəlik qazancı göstərir, `tests/economy.test.mjs` həddi aşmağa qoymur
 
@@ -231,6 +237,14 @@ tests/                  ← məntiq testləri (npm test), tests/rules — emulya
 | Seriya vurğusu | x1 → x1.5 → x2 → x2.5 … → x5 (ən çox) |
 
 Şrift: [Nunito](https://github.com/googlefonts/nunito) (SIL Open Font License).
+
+## Axtarış və süni intellekt üçün səhifələr
+
+`tools/gen-site.mjs` 4 dildə "Kuboland haqqında" səhifəsi (`/az/`, `/en/`, `/tr/`, `/ru/`), `sitemap.xml` və ana səhifənin
+JavaScript-siz təsvirini yaradır. `pages.yml` bunu yerləşdirmədən əvvəl işlədir; APK/AAB-yə düşmür.
+- Mətnlər: `tools/site-content.mjs`. Tema, səviyyə, xal kimi saylar oyunun kodundan götürülür; mətn dəyişəndə `UPDATED` tarixini yenilə.
+- Oyun Play-də hamıya açılanda `gen-site.mjs`-də `PLAY_LIVE = true` et: yükləmə düyməsi və cavablar özü dəyişir.
+- Search Console / Bing kodu `VERIFY`-a yazılır. Saxta reytinq və rəy əlavə etmə.
 
 ## Mərhələ 5 — Google Play və reklam
 

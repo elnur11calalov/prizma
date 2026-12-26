@@ -35,4 +35,5 @@ Oyunun adı **Kuboland**-dır (2026-12-dək başqa adla idi). Köhnə ad yalnız
 - Bütün yeni mətnlər `www/js/i18n.js`-ə 4 dildə (az, en, tr, ru) eyni açarlarla əlavə olunur (test yoxlayır).
 - Yeni JS faylı əlavə edəndə `www/sw.js`-dəki `ASSETS` siyahısına da əlavə et (oflayn rejim).
 - Firestore qaydaları dəyişəndə istifadəçiyə konsolda **Publish** etməyi xatırlat.
+- Oyunun qaydası, rejimi, qiyməti və ya platforması dəyişəndə `tools/site-content.mjs`-i də yenilə (4 dil; Aİ və axtarış bunu mənbə kimi oxuyur). Play-də hamıya açılanda `tools/gen-site.mjs`-də `PLAY_LIVE = true`.
 - Gizli açar, keystore, `google-services.json` repoya düşməməlidir.

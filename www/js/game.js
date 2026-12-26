@@ -276,7 +276,6 @@ export class Game {
     this.comboLife = 0;
     this.since = 0;
     this.revived = false;
-    this.pendingCoins = 0;
     this.recordShown = false;
     this.bestAtStart = this.modeBest();
     this.gameCounted = false;
@@ -356,7 +355,6 @@ export class Game {
     this.comboLife = s.comboLife || 0;
     this.since = s.since || 0;
     this.revived = !!s.revived;
-    this.pendingCoins = s.pendingCoins || 0;
     this.recordShown = !!s.recordShown;
     this.bestAtStart = s.bestAtStart ?? this.modeBest();
     this.gameCounted = !!s.gameCounted;
@@ -410,7 +408,6 @@ export class Game {
       comboLife: this.comboLife,
       since: this.since,
       revived: this.revived,
-      pendingCoins: this.pendingCoins,
       recordShown: this.recordShown,
       bestAtStart: this.bestAtStart,
       gameCounted: this.gameCounted,
@@ -692,7 +689,6 @@ export class Game {
       combo: this.combo,
       comboLife: this.comboLife,
       since: this.since,
-      pendingCoins: this.pendingCoins,
       moves: this.moves,
       linesGame: this.linesGame,
       adv: this.mode === 'adv' ? this._advSnap() : null,
@@ -737,7 +733,6 @@ export class Game {
       const mult = comboMultiplier(this.combo);
       const pts = Math.round((lineScore(res.lines) + (res.perfect ? PERFECT_BONUS : 0)) * mult);
       this.score += pts;
-      this.pendingCoins += res.lines + (this.combo >= 3 ? 1 : 0) + (res.perfect ? 10 : 0);
 
       // Effektlər
       const pcx = x + p.shape.w / 2 - 0.5;
@@ -979,10 +974,9 @@ export class Game {
     }
     progress.stat('totalScore', this.score - (this.xpScore || 0));
     progress.missionEvent('score', this.score, 'max');
-    const earned = gameGems(this.pendingCoins, this.score - (this.xpScore || 0));
+    const earned = gameGems(this.score, this.xpScore || 0);
     progress.addXp((this.score - (this.xpScore || 0)) / 8);
     this.xpScore = this.score;
-    this.pendingCoins = 0;
     rewards.gameOver(earned);
     this._recordGame();
     this.clearSave();
@@ -1094,7 +1088,7 @@ export class Game {
       }
       progress.stat('totalScore', this.score - (this.xpScore || 0));
       progress.addXp((this.score - (this.xpScore || 0)) / 8);
-      const earned = gameGems(this.pendingCoins, this.score - (this.xpScore || 0));
+      const earned = gameGems(this.score, this.xpScore || 0);
       rewards.gameOver(earned);
       this._recordGame();
     }
@@ -1117,7 +1111,6 @@ export class Game {
     this.combo = s.combo;
     this.comboLife = s.comboLife;
     this.since = s.since;
-    this.pendingCoins = s.pendingCoins;
     this.moves = s.moves;
     this.linesGame = s.linesGame;
     if (s.adv && this.mode === 'adv') this._advRestore(s.adv);

@@ -6,7 +6,7 @@ name: Veb versiya (GitHub Pages)
 on:
   push:
     branches: [main]
-    paths: ['www/**', '.github/workflows/pages.yml']
+    paths: ['www/**', 'site/**', 'tools/gen-site.mjs', 'tools/site-content.mjs', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -31,6 +31,12 @@ jobs:
           sed -i -E "s/const CACHE = 'kuboland-[^']*';/const CACHE = 'kuboland-${SHORT}';/" www/sw.js
           grep -n "const CACHE" www/sw.js
           printf '{"sha":"%s","built":"%s"}\n' "$GITHUB_SHA" "$(date -u +%FT%TZ)" > www/version.json
+      # "Kuboland haqqında" səhifələri (4 dil), sitemap və ana səhifənin təsviri — yalnız saytda, APK-da yox
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Haqqında səhifələri
+        run: node tools/gen-site.mjs www
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -4,7 +4,7 @@
 
 export const GRID = 8;
 export const SAVE_KEY = 'kuboland.save.v1';
-export const VERSION = '1.10.8';
+export const VERSION = '1.10.9';
 // Məxfilik siyasəti və hesab silmə səhifələri (GitHub Pages; tools/gen-legal.py yaradır)
 export const SITE_URL = 'https://elnur11calalov.github.io/kuboland/';
 export const PRIVACY_URL = SITE_URL + 'privacy.html';
@@ -338,14 +338,11 @@ export function xpForLevel(level) {
 // (ucuz element ~2 günə, bütün kolleksiya ~7 aya). Rəqəm dəyişəndə `node tools/gem-economy.mjs`
 // işlət: gündəlik qazancı göstərir; həddi tests/economy.test.mjs yoxlayır.
 export const DAILY_BONUS = 20; // günün ilk gündəlik çağırışı
-export const GAME_GEMS_MAX = 40; // bir oyundan ən çox
-// points — oyun içində yığılan xal (hər xətt 1, 3+ kombo +1, tam təmizləmə +10)
-export function gameGems(points, score) {
-  return Math.min(GAME_GEMS_MAX, Math.floor(points / 5 + score / 2500));
-}
-// Səyahətdə səviyyə mükafatının üstünə gələn xal payı
-export function journeyScoreGems(score) {
-  return Math.min(10, Math.floor(score / 3000));
+// Bütün rejimlərdə eyni, sadə qayda: hər 1000 xal = 1 kristal (hədd yoxdur — yaxşı oynayan çox qazanır).
+// paidScore — bu oyunda kristalı artıq verilmiş xal (dirçəlişdən sonra ikinci dəfə ödənilməsin)
+export const POINTS_PER_GEM = 1000;
+export function gameGems(score, paidScore = 0) {
+  return Math.floor(score / POINTS_PER_GEM) - Math.floor(paidScore / POINTS_PER_GEM);
 }
 // Oyunçu səviyyəsi artanda
 export function levelUpGems(level) {
